@@ -54,7 +54,7 @@ func GetMinio(endpoint, accessKeyID, secretAccessKey, bucketName string, useSSL 
 
 func (m *Minio) UploadFile(file *multipart.FileHeader) (filePathres, key string, uploadErr error) {
 	f, openError := file.Open()
-	// mutipart.File to os.File
+	// multipart.File to os.File
 	if openError != nil {
 		global.GVA_LOG.Error("function file.Open() Failed", zap.Any("err", openError.Error()))
 		return "", "", errors.New("function file.Open() Failed, err:" + openError.Error())

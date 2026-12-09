@@ -21,6 +21,7 @@
 
 - `backend-layer-rules.md`: 后端分层、模型、Service、API、Router、初始化入口
 - `plugin-development.md`: 前后端插件结构、插件入口与开发流程
+- `mcp-floo.md`: 远程 MCP 服务接入示例（Floo），含 `mcpServers` 配置与 Go 客户端示例
 
 ## 命名建议
 

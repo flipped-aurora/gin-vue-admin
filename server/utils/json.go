@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 )
 
@@ -14,7 +15,7 @@ func GetJSONKeys(jsonStr string) (keys []string, err error) {
 	}
 	// 确保数据是一个对象
 	if t != json.Delim('{') {
-		return nil, err
+		return nil, fmt.Errorf("expected a JSON object, got %v", t)
 	}
 	for dec.More() {
 		t, err = dec.Token()

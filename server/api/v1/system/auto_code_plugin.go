@@ -77,11 +77,12 @@ func (a *AutoCodePluginApi) Packaged(c *gin.Context) {
 
 // InitMenu
 // @Tags      AutoCodePlugin
-// @Summary   打包插件
+// @Summary   初始化插件菜单
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "打包插件成功"
+// @Param     data  body      request.InitMenu                                   true  "初始化菜单参数"
+// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "初始化插件菜单成功"
 // @Router    /autoCode/initMenu [post]
 func (a *AutoCodePluginApi) InitMenu(c *gin.Context) {
 	var menuInfo request.InitMenu
@@ -101,11 +102,12 @@ func (a *AutoCodePluginApi) InitMenu(c *gin.Context) {
 
 // InitAPI
 // @Tags      AutoCodePlugin
-// @Summary   打包插件
+// @Summary   初始化插件API
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "打包插件成功"
+// @Param     data  body      request.InitApi                                    true  "初始化API参数"
+// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "初始化插件API成功"
 // @Router    /autoCode/initAPI [post]
 func (a *AutoCodePluginApi) InitAPI(c *gin.Context) {
 	var apiInfo request.InitApi
@@ -125,11 +127,12 @@ func (a *AutoCodePluginApi) InitAPI(c *gin.Context) {
 
 // InitDictionary
 // @Tags      AutoCodePlugin
-// @Summary   打包插件
+// @Summary   初始化插件字典
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "打包插件成功"
+// @Param     data  body      request.InitDictionary                             true  "初始化字典参数"
+// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "初始化插件字典成功"
 // @Router    /autoCode/initDictionary [post]
 func (a *AutoCodePluginApi) InitDictionary(c *gin.Context) {
 	var dictInfo request.InitDictionary

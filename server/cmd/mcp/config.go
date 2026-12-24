@@ -121,6 +121,20 @@ func applyStandaloneDefaults(configPath string, cfg *standaloneConfig) {
 	if cfg.MCP.BaseURL == "" {
 		cfg.MCP.BaseURL = fmt.Sprintf("http://127.0.0.1:%d%s", cfg.MCP.Addr, cfg.MCP.Path)
 	}
+	if cfg.MCP.ExposeMode == "" {
+		cfg.MCP.ExposeMode = config.MCPExposeModeProgressive
+	}
+	if cfg.MCP.CatalogSource == "" {
+		cfg.MCP.CatalogSource = config.MCPCatalogSourceAuto
+	}
+	if cfg.MCP.CapabilityCacheTTL == nil {
+		ttl := 30
+		cfg.MCP.CapabilityCacheTTL = &ttl
+	}
+	if cfg.MCP.Stateless == nil {
+		stateless := true
+		cfg.MCP.Stateless = &stateless
+	}
 
 	configDir := filepath.Dir(configPath)
 	if cfg.AutoCode.Server == "" {

@@ -51,7 +51,7 @@ func (s *SystemApiApi) CreateApi(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{msg=string}  "同步API"
+// @Success   200   {object}  response.Response{data=object{newApis=[]system.SysApi,deleteApis=[]system.SysApi,ignoreApis=[]system.SysApi},msg=string}  "同步API"
 // @Router    /api/syncApi [get]
 func (s *SystemApiApi) SyncApi(c *gin.Context) {
 	newApis, deleteApis, ignoreApis, err := apiService.SyncApi()
@@ -73,7 +73,7 @@ func (s *SystemApiApi) SyncApi(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{msg=string}  "获取API分组"
+// @Success   200   {object}  response.Response{data=object{groups=[]string,apiGroupMap=map[string]string},msg=string}  "获取API分组"
 // @Router    /api/getApiGroups [get]
 func (s *SystemApiApi) GetApiGroups(c *gin.Context) {
 	groups, apiGroupMap, err := apiService.GetApiGroups()
@@ -94,7 +94,8 @@ func (s *SystemApiApi) GetApiGroups(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Success   200   {object}  response.Response{msg=string}  "同步API"
+// @Param     data  body      system.SysIgnoreApi            true  "忽略或取消忽略的API（path, method, flag）"
+// @Success   200   {object}  response.Response{msg=string}  "忽略API成功"
 // @Router    /api/ignoreApi [post]
 func (s *SystemApiApi) IgnoreApi(c *gin.Context) {
 	var ignoreApi system.SysIgnoreApi
@@ -118,6 +119,7 @@ func (s *SystemApiApi) IgnoreApi(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
+// @Param     data  body      systemRes.SysSyncApis          true  "确认同步的API列表（newApis 新增列表, deleteApis 删除列表）"
 // @Success   200   {object}  response.Response{msg=string}  "确认同步API"
 // @Router    /api/enterSyncApi [post]
 func (s *SystemApiApi) EnterSyncApi(c *gin.Context) {
@@ -173,7 +175,7 @@ func (s *SystemApiApi) DeleteApi(c *gin.Context) {
 // @accept    application/json
 // @Produce   application/json
 // @Param     data  body      systemReq.SearchApiParams                               true  "分页获取API列表"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "分页获取API列表,返回包括列表,总数,页码,每页数量"
+// @Success   200   {object}  response.Response{data=response.PageResult{list=[]system.SysApi},msg=string}  "分页获取API列表,返回包括列表,总数,页码,每页数量"
 // @Router    /api/getApiList [post]
 func (s *SystemApiApi) GetApiList(c *gin.Context) {
 	var pageInfo systemReq.SearchApiParams

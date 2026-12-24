@@ -233,7 +233,7 @@ func (b *BaseApi) ChangePassword(c *gin.Context) {
 // @accept    application/json
 // @Produce   application/json
 // @Param     data  body      systemReq.GetUserList                                        true  "页码, 每页大小"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "分页获取用户列表,返回包括列表,总数,页码,每页数量"
+// @Success   200   {object}  response.Response{data=response.PageResult{list=[]system.SysUser},msg=string}  "分页获取用户列表,返回包括列表,总数,页码,每页数量"
 // @Router    /user/getUserList [post]
 func (b *BaseApi) GetUserList(c *gin.Context) {
 	var pageInfo systemReq.GetUserList
@@ -417,9 +417,9 @@ func (b *BaseApi) SetUserInfo(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      system.SysUser                                             true  "ID, 用户名, 昵称, 头像链接"
-// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "设置用户信息"
-// @Router    /user/SetSelfInfo [put]
+// @Param     data  body      systemReq.ChangeUserInfo         true  "昵称, 头像链接, 手机号, 邮箱, 启用状态"
+// @Success   200   {object}  response.Response{msg=string}    "设置用户信息"
+// @Router    /user/setSelfInfo [put]
 func (b *BaseApi) SetSelfInfo(c *gin.Context) {
 	var user systemReq.ChangeUserInfo
 	err := c.ShouldBindJSON(&user)
@@ -452,9 +452,9 @@ func (b *BaseApi) SetSelfInfo(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      map[string]interface{}  true  "用户配置数据"
-// @Success   200   {object}  response.Response{data=map[string]interface{},msg=string}  "设置用户配置"
-// @Router    /user/SetSelfSetting [put]
+// @Param     data  body      map[string]interface{}         true  "用户配置数据"
+// @Success   200   {object}  response.Response{msg=string}  "设置用户配置"
+// @Router    /user/setSelfSetting [put]
 func (b *BaseApi) SetSelfSetting(c *gin.Context) {
 	var req common.JSONMap
 	err := c.ShouldBindJSON(&req)

@@ -112,7 +112,7 @@ func convertMenuToStruct(menu system.SysBaseMenu, menuMap map[uint]*system.SysBa
 // @Security ApiKeyAuth
 // @Accept application/json
 // @Produce application/json
-// @Param data body system.SysVersion true "删除版本管理"
+// @Param ID query string true "版本ID"
 // @Success 200 {object} response.Response{msg=string} "删除成功"
 // @Router /sysVersion/deleteSysVersion [delete]
 func (sysVersionApi *SysVersionApi) DeleteSysVersion(c *gin.Context) {
@@ -135,6 +135,7 @@ func (sysVersionApi *SysVersionApi) DeleteSysVersion(c *gin.Context) {
 // @Security ApiKeyAuth
 // @Accept application/json
 // @Produce application/json
+// @Param IDs[] query []string true "版本ID列表"
 // @Success 200 {object} response.Response{msg=string} "批量删除成功"
 // @Router /sysVersion/deleteSysVersionByIds [delete]
 func (sysVersionApi *SysVersionApi) DeleteSysVersionByIds(c *gin.Context) {
@@ -181,7 +182,7 @@ func (sysVersionApi *SysVersionApi) FindSysVersion(c *gin.Context) {
 // @Accept application/json
 // @Produce application/json
 // @Param data query systemReq.SysVersionSearch true "分页获取版本管理列表"
-// @Success 200 {object} response.Response{data=response.PageResult,msg=string} "获取成功"
+// @Success 200 {object} response.Response{data=response.PageResult{list=[]system.SysVersion},msg=string} "获取成功"
 // @Router /sysVersion/getSysVersionList [get]
 func (sysVersionApi *SysVersionApi) GetSysVersionList(c *gin.Context) {
 	// 创建业务用Context

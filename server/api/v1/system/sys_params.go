@@ -42,7 +42,7 @@ func (sysParamsApi *SysParamsApi) CreateSysParams(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data body system.SysParams true "删除参数"
+// @Param ID query string true "参数ID"
 // @Success 200 {object} response.Response{msg=string} "删除成功"
 // @Router /sysParams/deleteSysParams [delete]
 func (sysParamsApi *SysParamsApi) DeleteSysParams(c *gin.Context) {
@@ -62,6 +62,7 @@ func (sysParamsApi *SysParamsApi) DeleteSysParams(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
+// @Param IDs[] query []string true "参数ID列表"
 // @Success 200 {object} response.Response{msg=string} "批量删除成功"
 // @Router /sysParams/deleteSysParamsByIds [delete]
 func (sysParamsApi *SysParamsApi) DeleteSysParamsByIds(c *gin.Context) {
@@ -106,7 +107,7 @@ func (sysParamsApi *SysParamsApi) UpdateSysParams(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data query system.SysParams true "用id查询参数"
+// @Param ID query string true "用id查询参数"
 // @Success 200 {object} response.Response{data=system.SysParams,msg=string} "查询成功"
 // @Router /sysParams/findSysParams [get]
 func (sysParamsApi *SysParamsApi) FindSysParams(c *gin.Context) {
@@ -127,7 +128,7 @@ func (sysParamsApi *SysParamsApi) FindSysParams(c *gin.Context) {
 // @accept application/json
 // @Produce application/json
 // @Param data query systemReq.SysParamsSearch true "分页获取参数列表"
-// @Success 200 {object} response.Response{data=response.PageResult,msg=string} "获取成功"
+// @Success 200 {object} response.Response{data=response.PageResult{list=[]system.SysParams},msg=string} "获取成功"
 // @Router /sysParams/getSysParamsList [get]
 func (sysParamsApi *SysParamsApi) GetSysParamsList(c *gin.Context) {
 	var pageInfo systemReq.SysParamsSearch

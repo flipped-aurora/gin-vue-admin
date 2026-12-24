@@ -53,3 +53,11 @@ func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup, RouterPubli
 		publicAutoCodeRouter.POST("initDictionary", autoCodePluginApi.InitDictionary)
 	}
 }
+
+// InitMcpCatalogRouter 仅挂载已登录用户查询本人可见 MCP 能力目录接口（仅需 JWTAuth，无需单独分配 Casbin）。
+func (s *AutoCodeRouter) InitMcpCatalogRouter(RouterAuthed *gin.RouterGroup) {
+	mcpApiRouter := RouterAuthed.Group("mcpApi")
+	{
+		mcpApiRouter.GET("getCallerCapabilities", autoCodeTemplateApi.GetCallerCapabilities)
+	}
+}

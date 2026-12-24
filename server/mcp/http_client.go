@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,6 +20,29 @@ type upstreamEnvelope[T any] struct {
 	Code int    `json:"code"`
 	Data T      `json:"data"`
 	Msg  string `json:"msg"`
+}
+
+const upstreamAuthHeader = "x-token"
+
+func parseOptionalBool(v any, def bool) bool {
+	switch value := v.(type) {
+	case bool:
+		return value
+	case string:
+		if b, err := strconv.ParseBool(strings.TrimSpace(value)); err == nil {
+			return b
+		}
+	}
+	return def
+}
+
+func truncateUpstreamBody(b []byte) string {
+	const max = 200
+	s := strings.TrimSpace(string(b))
+	if len(s) > max {
+		return s[:max] + "…"
+	}
+	return s
 }
 
 func ResolveMCPServiceURL() string {
@@ -50,6 +74,13 @@ func upstreamBaseURL() string {
 	}
 
 	return "http://127.0.0.1:8888"
+}
+
+func upstreamURL(path string) string {
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	return upstreamBaseURL() + path
 }
 
 func requestTimeout() time.Duration {
@@ -112,7 +143,7 @@ func doUpstream[T any](ctx context.Context, method, endpoint string, query url.V
 		return nil, fmt.Errorf("创建上游请求失败: %w", err)
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set(configuredAuthHeader(), token)
+	req.Header.Set(upstreamAuthHeader, token)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -131,6 +162,9 @@ func doUpstream[T any](ctx context.Context, method, endpoint string, query url.V
 	var result upstreamEnvelope[T]
 	if len(rawBody) > 0 {
 		if err := json.Unmarshal(rawBody, &result); err != nil {
+			if resp.StatusCode >= http.StatusBadRequest {
+				return nil, fmt.Errorf("上游请求失败，状态码: %d，响应: %s", resp.StatusCode, truncateUpstreamBody(rawBody))
+			}
 			return nil, fmt.Errorf("解析上游响应失败: %w", err)
 		}
 	}

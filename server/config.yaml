@@ -287,5 +287,21 @@ cors:
 mcp:
     name: GVA_MCP
     version: v1.0.0
+    path: /mcp
     addr: 8889
+    base_url: http://127.0.0.1:8889/mcp
+    public_url: ""
+    upstream_base_url: http://127.0.0.1:8888
+    auth_header: x-token
+    request_timeout: 15
+    expose_mode: progressive
+    catalog_source: auto
+    expose_dev_tools: false
+    dev_authority_ids:
+        - 888
+    capability_cache_ttl: 30
+    stateless: true
+    sse_path: ""
+    message_path: ""
+    url_prefix: ""
     separate: false

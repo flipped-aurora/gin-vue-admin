@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 )
 
@@ -36,9 +37,13 @@ type ManagedStandaloneStatus struct {
 	BaseURL    string `json:"baseURL"`
 	HealthURL  string `json:"healthURL"`
 	ListenAddr string `json:"listenAddr"`
-	Path       string `json:"path"`
-	AuthHeader string `json:"authHeader"`
-	PID        int    `json:"pid,omitempty"`
+	Path             string `json:"path"`
+	AuthHeader       string `json:"authHeader"`
+	PublicURL        string `json:"publicURL,omitempty"`
+	ExposeMode       string `json:"exposeMode,omitempty"`
+	ProductionLocked bool   `json:"productionLocked"`
+	DevToolsAllowed  bool   `json:"devToolsAllowed"`
+	PID              int    `json:"pid,omitempty"`
 	LogPath    string `json:"logPath,omitempty"`
 	StartedAt  string `json:"startedAt,omitempty"`
 	LastError  string `json:"lastError,omitempty"`
@@ -100,8 +105,12 @@ func GetManagedStandaloneStatus(ctx context.Context) ManagedStandaloneStatus {
 		BaseURL:    ResolveMCPServiceURL(),
 		HealthURL:  ResolveMCPHealthURL(),
 		ListenAddr: ResolveMCPListenAddr(),
-		Path:       ResolveMCPPath(),
-		AuthHeader: ConfiguredAuthHeader(),
+		Path:             ResolveMCPPath(),
+		AuthHeader:       ConfiguredAuthHeader(),
+		PublicURL:        global.GVA_CONFIG.MCP.EffectivePublicURL(),
+		ExposeMode:       global.GVA_CONFIG.MCP.EffectiveExposeModeForEnv(),
+		ProductionLocked: !config.IsExplicitDevOrTestEnv(),
+		DevToolsAllowed:  global.GVA_CONFIG.MCP.AllowsStaticDevTools(),
 	}
 
 	if meta != nil {

@@ -44,7 +44,7 @@ func (a *info) CreateInfo(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data body model.Info true "删除公告"
+// @Param ID query string true "公告ID"
 // @Success 200 {object} response.Response{msg=string} "删除成功"
 // @Router /info/deleteInfo [delete]
 func (a *info) DeleteInfo(c *gin.Context) {
@@ -64,6 +64,7 @@ func (a *info) DeleteInfo(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
+// @Param IDs[] query []string true "公告ID列表"
 // @Success 200 {object} response.Response{msg=string} "批量删除成功"
 // @Router /info/deleteInfoByIds [delete]
 func (a *info) DeleteInfoByIds(c *gin.Context) {
@@ -107,7 +108,7 @@ func (a *info) UpdateInfo(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data query model.Info true "用id查询公告"
+// @Param ID query string true "用id查询公告"
 // @Success 200 {object} response.Response{data=model.Info,msg=string} "查询成功"
 // @Router /info/findInfo [get]
 func (a *info) FindInfo(c *gin.Context) {
@@ -128,7 +129,7 @@ func (a *info) FindInfo(c *gin.Context) {
 // @accept application/json
 // @Produce application/json
 // @Param data query request.InfoSearch true "分页获取公告列表"
-// @Success 200 {object} response.Response{data=response.PageResult,msg=string} "获取成功"
+// @Success 200 {object} response.Response{data=response.PageResult{list=[]model.Info},msg=string} "获取成功"
 // @Router /info/getInfoList [get]
 func (a *info) GetInfoList(c *gin.Context) {
 	var pageInfo request.InfoSearch

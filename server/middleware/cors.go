@@ -1,10 +1,12 @@
 package middleware
 
 import (
+	"net/http"
+	"strings"
+
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/gin-gonic/gin"
-	"net/http"
 )
 
 // Cors 直接放行所有跨域请求并放行所有 OPTIONS 方法
@@ -15,7 +17,7 @@ func Cors() gin.HandlerFunc {
 		c.Header("Access-Control-Allow-Origin", origin)
 		c.Header("Access-Control-Allow-Headers", "Content-Type,AccessToken,X-CSRF-Token, Authorization, Token,X-Token,X-User-Id")
 		c.Header("Access-Control-Allow-Methods", "POST, GET, OPTIONS,DELETE,PUT")
-		c.Header("Access-Control-Expose-Headers", "Content-Length, Access-Control-Allow-Origin, Access-Control-Allow-Headers, Content-Type, New-Token, New-Expires-At")
+		c.Header("Access-Control-Expose-Headers", "Content-Length, Access-Control-Allow-Origin, Access-Control-Allow-Headers, Content-Type, New-Token, New-Expires-At, X-GVA-Version, X-GVA-Edition")
 		c.Header("Access-Control-Allow-Credentials", "true")
 
 		// 放行所有OPTIONS方法
@@ -41,7 +43,7 @@ func CorsByRules() gin.HandlerFunc {
 			c.Header("Access-Control-Allow-Origin", whitelist.AllowOrigin)
 			c.Header("Access-Control-Allow-Headers", whitelist.AllowHeaders)
 			c.Header("Access-Control-Allow-Methods", whitelist.AllowMethods)
-			c.Header("Access-Control-Expose-Headers", whitelist.ExposeHeaders)
+			c.Header("Access-Control-Expose-Headers", exposeVersionHeaders(whitelist.ExposeHeaders))
 			if whitelist.AllowCredentials {
 				c.Header("Access-Control-Allow-Credentials", "true")
 			}
@@ -60,6 +62,29 @@ func CorsByRules() gin.HandlerFunc {
 		// 处理请求
 		c.Next()
 	}
+}
+
+func exposeVersionHeaders(headers string) string {
+	required := []string{"X-GVA-Version", "X-GVA-Edition"}
+	existing := make([]string, 0)
+	for _, h := range strings.Split(headers, ",") {
+		if trimmed := strings.TrimSpace(h); trimmed != "" {
+			existing = append(existing, trimmed)
+		}
+	}
+	for _, target := range required {
+		found := false
+		for _, h := range existing {
+			if strings.EqualFold(h, target) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			existing = append(existing, target)
+		}
+	}
+	return strings.Join(existing, ", ")
 }
 
 func checkCors(currentOrigin string) *config.CORSWhitelist {

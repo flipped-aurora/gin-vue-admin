@@ -14,3 +14,8 @@ type AutoMcpTool struct {
 		Type string `json:"type" form:"type" binding:"required"` // text, image
 	} `json:"response" form:"response"`
 }
+
+type AutoMcpTestReq struct {
+	Name      string                 `json:"name" binding:"required"`
+	Arguments map[string]interface{} `json:"arguments" binding:"required"`
+}

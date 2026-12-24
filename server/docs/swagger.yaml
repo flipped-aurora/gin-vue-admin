@@ -1,6 +1,6 @@
 definitions:
   common.JSONMap:
-    additionalProperties: true
+    additionalProperties: {}
     type: object
   config.AliyunOSS:
     properties:
@@ -85,7 +85,7 @@ definitions:
         description: 验证码长度
         type: integer
       open-captcha:
-        description: 防爆破验证码开启此数，0代表每次登录都需要验证码，其他数字代表错误密码此数，如3代表错误三次后出现验证码
+        description: 防爆破验证码开启此数，0代表每次登录都需要验证码，其他数字代表错误密码次数，如3代表错误三次后出现验证码
         type: integer
       open-captcha-timeout:
         description: 防爆破验证码超时时间，单位：s(秒)
@@ -151,6 +151,51 @@ definitions:
         type: string
       store-path:
         description: 本地文件存储路径
+        type: string
+    type: object
+  config.MCP:
+    properties:
+      addr:
+        type: integer
+      auth_header:
+        type: string
+      base_url:
+        type: string
+      capability_cache_ttl:
+        type: integer
+      catalog_source:
+        type: string
+      dev_authority_ids:
+        items:
+          type: integer
+        type: array
+      expose_dev_tools:
+        type: boolean
+      expose_mode:
+        type: string
+      message_path:
+        type: string
+      name:
+        type: string
+      path:
+        type: string
+      public_url:
+        type: string
+      request_timeout:
+        type: integer
+      separate:
+        type: boolean
+      sse_path:
+        description: Deprecated fields kept for backward compatibility with older
+          configs.
+        type: string
+      stateless:
+        type: boolean
+      upstream_base_url:
+        type: string
+      url_prefix:
+        type: string
+      version:
         type: string
     type: object
   config.Minio:
@@ -225,6 +270,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -268,6 +316,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -311,6 +362,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -354,6 +408,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -438,6 +495,9 @@ definitions:
       useCluster:
         description: 是否使用集群模式
         type: boolean
+      username:
+        description: ACL登录账号(云Redis自定义账号必填,默认账号留空)
+        type: string
     type: object
   config.Server:
     properties:
@@ -477,6 +537,10 @@ definitions:
         allOf:
         - $ref: '#/definitions/config.Local'
         description: oss
+      mcp:
+        allOf:
+        - $ref: '#/definitions/config.MCP'
+        description: MCP配置
       minio:
         $ref: '#/definitions/config.Minio'
       mongo:
@@ -515,6 +579,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -562,6 +629,9 @@ definitions:
       config:
         description: 高级配置
         type: string
+      conn-max-lifetime:
+        description: 连接最长复用时间,单位秒
+        type: integer
       db-name:
         description: 数据库名
         type: string
@@ -608,6 +678,9 @@ definitions:
       db-type:
         description: 数据库类型:mysql(默认)|sqlite|sqlserver|postgresql
         type: string
+      disable-auto-migrate:
+        description: 自动迁移数据库表结构，生产环境建议设为false，手动迁移
+        type: boolean
       iplimit-count:
         type: integer
       iplimit-time:
@@ -802,6 +875,9 @@ definitions:
       host:
         description: 服务器地址 例如 smtp.qq.com  请前往QQ或者你要发邮件的邮箱查看其smtp协议
         type: string
+      is-loginauth:
+        description: 是否LoginAuth   是否使用LoginAuth认证方式（适用于IBM、微软邮箱服务器等）
+        type: boolean
       is-ssl:
         description: 是否SSL   是否开启SSL
         type: boolean
@@ -1014,6 +1090,57 @@ definitions:
         description: 是否前端表格列
         type: boolean
     type: object
+  request.AutoMcpTestReq:
+    properties:
+      arguments:
+        additionalProperties: true
+        type: object
+      name:
+        type: string
+    required:
+    - arguments
+    - name
+    type: object
+  request.AutoMcpTool:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+      params:
+        items:
+          properties:
+            default:
+              type: string
+            description:
+              type: string
+            name:
+              type: string
+            required:
+              type: boolean
+            type:
+              description: string, number, boolean, object, array
+              type: string
+          required:
+          - description
+          - name
+          - type
+          type: object
+        type: array
+      response:
+        items:
+          properties:
+            type:
+              description: text, image
+              type: string
+          required:
+          - type
+          type: object
+        type: array
+    required:
+    - description
+    - name
+    type: object
   request.CasbinInReceive:
     properties:
       authorityId:
@@ -1042,6 +1169,44 @@ definitions:
         description: 密码
         type: string
     type: object
+  request.ChangeUserInfo:
+    properties:
+      authorityIds:
+        description: 角色ID
+        items:
+          type: integer
+        type: array
+      email:
+        description: 用户邮箱
+        type: string
+      enable:
+        description: 冻结用户
+        type: integer
+      headerImg:
+        description: 用户头像
+        type: string
+      id:
+        description: 主键ID
+        type: integer
+      nickName:
+        description: 用户昵称
+        type: string
+      phone:
+        description: 用户手机号
+        type: string
+    type: object
+  request.CreateSysApiTokenReq:
+    properties:
+      authorityId:
+        type: integer
+      days:
+        description: -1为永久, 其他为天数
+        type: integer
+      remark:
+        type: string
+      userId:
+        type: integer
+    type: object
   request.DataSource:
     properties:
       association:
@@ -1058,8 +1223,6 @@ definitions:
       value:
         type: string
     type: object
-  request.Empty:
-    type: object
   request.ExaAttachmentCategorySearch:
     properties:
       classId:
@@ -1073,6 +1236,36 @@ definitions:
       pageSize:
         description: 每页大小
         type: integer
+    type: object
+  request.ExportVersionRequest:
+    properties:
+      apiIds:
+        description: 选中的API ID列表
+        items:
+          type: integer
+        type: array
+      description:
+        description: 版本描述
+        type: string
+      dictIds:
+        description: 选中的字典ID列表
+        items:
+          type: integer
+        type: array
+      menuIds:
+        description: 选中的菜单ID列表
+        items:
+          type: integer
+        type: array
+      versionCode:
+        description: 版本号
+        type: string
+      versionName:
+        description: 版本名称
+        type: string
+    required:
+    - versionCode
+    - versionName
     type: object
   request.GetAuthorityId:
     properties:
@@ -1088,12 +1281,18 @@ definitions:
     type: object
   request.GetUserList:
     properties:
+      desc:
+        description: 排序方式:升序false(默认)|降序true
+        type: boolean
       email:
         type: string
       keyword:
         description: 关键字
         type: string
       nickName:
+        type: string
+      orderKey:
+        description: 排序
         type: string
       page:
         description: 页码
@@ -1112,6 +1311,47 @@ definitions:
         items:
           type: integer
         type: array
+    type: object
+  request.ImportSysDictionaryRequest:
+    properties:
+      json:
+        description: JSON字符串
+        type: string
+    required:
+    - json
+    type: object
+  request.ImportVersionRequest:
+    properties:
+      apis:
+        description: API数据，直接复用SysApi
+        items:
+          $ref: '#/definitions/system.SysApi'
+        type: array
+      dictionaries:
+        description: 字典数据，直接复用SysDictionary
+        items:
+          $ref: '#/definitions/system.SysDictionary'
+        type: array
+      menus:
+        description: 菜单数据，直接复用SysBaseMenu
+        items:
+          $ref: '#/definitions/system.SysBaseMenu'
+        type: array
+      version:
+        allOf:
+        - $ref: '#/definitions/request.VersionInfo'
+        description: 版本信息
+    required:
+    - version
+    type: object
+  request.InitApi:
+    properties:
+      apis:
+        items:
+          type: integer
+        type: array
+      plugName:
+        type: string
     type: object
   request.InitDB:
     properties:
@@ -1144,6 +1384,26 @@ definitions:
     required:
     - adminPassword
     - dbName
+    type: object
+  request.InitDictionary:
+    properties:
+      dictionaries:
+        items:
+          type: integer
+        type: array
+      plugName:
+        type: string
+    type: object
+  request.InitMenu:
+    properties:
+      menus:
+        items:
+          type: integer
+        type: array
+      parentMenu:
+        type: string
+      plugName:
+        type: string
     type: object
   request.Login:
     properties:
@@ -1241,6 +1501,42 @@ definitions:
         description: 更新时间
         type: string
     type: object
+  request.SetApiAuthorities:
+    properties:
+      authorityIds:
+        description: 角色ID列表
+        items:
+          type: integer
+        type: array
+      method:
+        description: 请求方法
+        type: string
+      path:
+        description: API路径
+        type: string
+    type: object
+  request.SetMenuAuthorities:
+    properties:
+      authorityIds:
+        description: 角色ID列表
+        items:
+          type: integer
+        type: array
+      menuId:
+        description: 菜单ID
+        type: integer
+    type: object
+  request.SetRoleUsers:
+    properties:
+      authorityId:
+        description: 角色ID
+        type: integer
+      userIds:
+        description: 用户ID列表
+        items:
+          type: integer
+        type: array
+    type: object
   request.SetUserAuth:
     properties:
       authorityId:
@@ -1255,6 +1551,41 @@ definitions:
           type: integer
         type: array
       id:
+        type: integer
+    type: object
+  request.SysApiTokenSearch:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      authorityId:
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      expiresAt:
+        type: string
+      keyword:
+        description: 关键字
+        type: string
+      page:
+        description: 页码
+        type: integer
+      pageSize:
+        description: 每页大小
+        type: integer
+      remark:
+        type: string
+      status:
+        type: boolean
+      token:
+        type: string
+      updatedAt:
+        description: 更新时间
+        type: string
+      user:
+        $ref: '#/definitions/system.SysUser'
+      userId:
         type: integer
     type: object
   request.SysAuthorityBtnReq:
@@ -1298,6 +1629,141 @@ definitions:
         description: 主键ID
         type: integer
     type: object
+  request.VersionInfo:
+    properties:
+      code:
+        description: 版本号
+        type: string
+      description:
+        description: 版本描述
+        type: string
+      exportTime:
+        description: 导出时间
+        type: string
+      name:
+        description: 版本名称
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  response.CallerCapabilityCatalog:
+    properties:
+      catalogVersion:
+        type: string
+      commands:
+        items:
+          $ref: '#/definitions/response.CallerCapabilityCommand'
+        type: array
+      connection:
+        $ref: '#/definitions/response.CallerCapabilityConnection'
+      edition:
+        type: string
+      features:
+        $ref: '#/definitions/response.CallerCapabilityFeatures'
+      modules:
+        items:
+          $ref: '#/definitions/response.CallerCapabilityModule'
+        type: array
+      permissionVersion:
+        type: string
+      user:
+        $ref: '#/definitions/response.CallerCapabilityUser'
+    type: object
+  response.CallerCapabilityCommand:
+    properties:
+      apiGroup:
+        type: string
+      apiId:
+        type: integer
+      commandName:
+        type: string
+      contentType:
+        type: string
+      description:
+        type: string
+      destructive:
+        type: boolean
+      exampleParams:
+        additionalProperties: {}
+        type: object
+      idempotent:
+        type: boolean
+      method:
+        type: string
+      openWorld:
+        type: boolean
+      parameters:
+        items:
+          $ref: '#/definitions/response.McpManifestParameter'
+        type: array
+      path:
+        type: string
+      readOnly:
+        type: boolean
+      requiresApproval:
+        type: boolean
+      response:
+        items:
+          $ref: '#/definitions/response.McpManifestResponseField'
+        type: array
+      riskLevel:
+        type: string
+      summary:
+        type: string
+      title:
+        type: string
+    type: object
+  response.CallerCapabilityConnection:
+    properties:
+      authHeader:
+        type: string
+      mcpUrl:
+        type: string
+      transport:
+        type: string
+    type: object
+  response.CallerCapabilityFeatures:
+    properties:
+      dataScope:
+        type: boolean
+      managedConfig:
+        type: boolean
+      multiRole:
+        type: boolean
+      ssoTicket:
+        type: boolean
+    type: object
+  response.CallerCapabilityModule:
+    properties:
+      apiCount:
+        type: integer
+      label:
+        type: string
+      name:
+        type: string
+      readOnlyCount:
+        type: integer
+      writeCount:
+        type: integer
+    type: object
+  response.CallerCapabilityUser:
+    properties:
+      authorityIds:
+        items:
+          type: integer
+        type: array
+      canRestartMcp:
+        type: boolean
+      id:
+        type: integer
+      isAdmin:
+        type: boolean
+      multiRole:
+        type: boolean
+      username:
+        type: string
+    type: object
   response.Email:
     properties:
       body:
@@ -1339,6 +1805,40 @@ definitions:
       user:
         $ref: '#/definitions/system.SysUser'
     type: object
+  response.McpManifestParameter:
+    properties:
+      default: {}
+      description:
+        type: string
+      enum:
+        items: {}
+        type: array
+      example: {}
+      field:
+        type: string
+      flag:
+        type: string
+      format:
+        type: string
+      location:
+        type: string
+      name:
+        type: string
+      required:
+        type: boolean
+      schema:
+        additionalProperties: {}
+        type: object
+      type:
+        type: string
+    type: object
+  response.McpManifestResponseField:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
   response.PageResult:
     properties:
       list: {}
@@ -1348,6 +1848,26 @@ definitions:
         type: integer
       total:
         type: integer
+    type: object
+  response.PluginInfo:
+    properties:
+      apis:
+        items:
+          $ref: '#/definitions/system.SysApi'
+        type: array
+      dictionaries:
+        items:
+          $ref: '#/definitions/system.SysDictionary'
+        type: array
+      menus:
+        items:
+          $ref: '#/definitions/system.SysBaseMenu'
+        type: array
+      pluginName:
+        type: string
+      pluginType:
+        description: web, server, full
+        type: string
     type: object
   response.PolicyPathResponse:
     properties:
@@ -1431,6 +1951,17 @@ definitions:
           $ref: '#/definitions/system.SysMenu'
         type: array
     type: object
+  response.SysSyncApis:
+    properties:
+      deleteApis:
+        items:
+          $ref: '#/definitions/system.SysApi'
+        type: array
+      newApis:
+        items:
+          $ref: '#/definitions/system.SysApi'
+        type: array
+    type: object
   response.SysUserResponse:
     properties:
       user:
@@ -1495,6 +2026,9 @@ definitions:
       title:
         description: 菜单名
         type: string
+      transitionType:
+        description: 路由切换动画
+        type: string
     type: object
   system.SysApi:
     properties:
@@ -1519,6 +2053,33 @@ definitions:
       updatedAt:
         description: 更新时间
         type: string
+    type: object
+  system.SysApiToken:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      authorityId:
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      expiresAt:
+        type: string
+      remark:
+        type: string
+      status:
+        description: true有效 false无效
+        type: boolean
+      token:
+        type: string
+      updatedAt:
+        description: 更新时间
+        type: string
+      user:
+        $ref: '#/definitions/system.SysUser'
+      userId:
+        type: integer
     type: object
   system.SysAuthority:
     properties:
@@ -1551,6 +2112,74 @@ definitions:
       parentId:
         description: 父角色ID
         type: integer
+      updatedAt:
+        description: 更新时间
+        type: string
+    type: object
+  system.SysAutoCodeHistory:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      abbreviation:
+        type: string
+      apiIDs:
+        items:
+          type: integer
+        type: array
+      autoCodePackage:
+        $ref: '#/definitions/system.SysAutoCodePackage'
+      businessDb:
+        type: string
+      createdAt:
+        description: 创建时间
+        type: string
+      description:
+        type: string
+      exportTemplateID:
+        type: integer
+      flag:
+        type: integer
+      injections:
+        additionalProperties:
+          type: string
+        type: object
+      menuId:
+        type: integer
+      package:
+        type: string
+      packageID:
+        type: integer
+      request:
+        type: string
+      structName:
+        type: string
+      tableName:
+        type: string
+      template:
+        additionalProperties:
+          type: string
+        type: object
+      updatedAt:
+        description: 更新时间
+        type: string
+    type: object
+  system.SysAutoCodePackage:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      desc:
+        type: string
+      label:
+        type: string
+      packageName:
+        type: string
+      template:
+        type: string
       updatedAt:
         description: 更新时间
         type: string
@@ -1651,6 +2280,11 @@ definitions:
       ID:
         description: 主键ID
         type: integer
+      children:
+        description: 子字典
+        items:
+          $ref: '#/definitions/system.SysDictionary'
+        type: array
       createdAt:
         description: 创建时间
         type: string
@@ -1660,6 +2294,9 @@ definitions:
       name:
         description: 字典名（中）
         type: string
+      parentID:
+        description: 父级字典ID
+        type: integer
       status:
         description: 状态
         type: boolean
@@ -1679,14 +2316,31 @@ definitions:
       ID:
         description: 主键ID
         type: integer
+      children:
+        description: 子字典详情
+        items:
+          $ref: '#/definitions/system.SysDictionaryDetail'
+        type: array
       createdAt:
         description: 创建时间
         type: string
+      disabled:
+        description: 禁用状态，根据status字段动态计算
+        type: boolean
       extend:
         description: 扩展值
         type: string
       label:
         description: 展示值
+        type: string
+      level:
+        description: 层级深度，从0开始
+        type: integer
+      parentID:
+        description: 父级字典详情ID
+        type: integer
+      path:
+        description: 层级路径，如 "1,2,3"
         type: string
       sort:
         description: 排序标记
@@ -1704,6 +2358,34 @@ definitions:
         description: 字典值
         type: string
     type: object
+  system.SysError:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      form:
+        description: 错误来源
+        type: string
+      info:
+        description: 错误内容
+        type: string
+      level:
+        type: string
+      solution:
+        description: 解决方案
+        type: string
+      status:
+        description: 处理状态：未处理/处理中/处理完成
+        type: string
+      updatedAt:
+        description: 更新时间
+        type: string
+    required:
+    - form
+    type: object
   system.SysExportTemplate:
     properties:
       ID:
@@ -1719,6 +2401,9 @@ definitions:
       dbName:
         description: 数据库名称
         type: string
+      importSql:
+        description: 自定义导入SQL
+        type: string
       joinTemplate:
         items:
           $ref: '#/definitions/system.JoinTemplate'
@@ -1729,6 +2414,9 @@ definitions:
         description: 模板名称
         type: string
       order:
+        type: string
+      sql:
+        description: 自定义导出SQL
         type: string
       tableName:
         description: 表名称
@@ -1741,6 +2429,53 @@ definitions:
         type: string
       updatedAt:
         description: 更新时间
+        type: string
+    type: object
+  system.SysIgnoreApi:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      flag:
+        description: 是否忽略
+        type: boolean
+      method:
+        description: 方法:创建POST(默认)|查看GET|更新PUT|删除DELETE
+        type: string
+      path:
+        description: api路径
+        type: string
+      updatedAt:
+        description: 更新时间
+        type: string
+    type: object
+  system.SysLoginLog:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      agent:
+        type: string
+      createdAt:
+        description: 创建时间
+        type: string
+      errorMessage:
+        type: string
+      ip:
+        type: string
+      status:
+        type: boolean
+      updatedAt:
+        description: 更新时间
+        type: string
+      user:
+        $ref: '#/definitions/system.SysUser'
+      userId:
+        type: integer
+      username:
         type: string
     type: object
   system.SysMenu:
@@ -1920,6 +2655,33 @@ definitions:
         description: 用户UUID
         type: string
     type: object
+  system.SysVersion:
+    properties:
+      ID:
+        description: 主键ID
+        type: integer
+      createdAt:
+        description: 创建时间
+        type: string
+      description:
+        description: 版本描述
+        type: string
+      updatedAt:
+        description: 更新时间
+        type: string
+      versionCode:
+        description: 版本号
+        type: string
+      versionData:
+        description: 版本数据
+        type: string
+      versionName:
+        description: 版本名称
+        type: string
+    required:
+    - versionCode
+    - versionName
+    type: object
   system.System:
     properties:
       config:
@@ -1929,7 +2691,7 @@ info:
   contact: {}
   description: 使用gin+vue进行极速开发的全栈开发基础平台
   title: Gin-Vue-Admin Swagger API接口文档
-  version: v2.7.9-beta
+  version: v2.9.3
 paths:
   /api/createApi:
     post:
@@ -2019,6 +2781,13 @@ paths:
     post:
       consumes:
       - application/json
+      parameters:
+      - description: 确认同步的API列表（newApis 新增列表, deleteApis 删除列表）
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/response.SysSyncApis'
       produces:
       - application/json
       responses:
@@ -2119,6 +2888,17 @@ paths:
             allOf:
             - $ref: '#/definitions/response.Response'
             - properties:
+                data:
+                  properties:
+                    apiGroupMap:
+                      additionalProperties:
+                        type: string
+                      type: object
+                    groups:
+                      items:
+                        type: string
+                      type: array
+                  type: object
                 msg:
                   type: string
               type: object
@@ -2148,7 +2928,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysApi'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -2157,15 +2944,57 @@ paths:
       summary: 分页获取API列表
       tags:
       - SysApi
-  /api/ignoreApi:
-    post:
+  /api/getApiRoles:
+    get:
       consumes:
       - application/json
+      parameters:
+      - description: API路径
+        in: query
+        name: path
+        required: true
+        type: string
+      - description: 请求方法
+        in: query
+        name: method
+        required: true
+        type: string
       produces:
       - application/json
       responses:
         "200":
-          description: 同步API
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取拥有指定API权限的角色ID列表
+      tags:
+      - SysApi
+  /api/ignoreApi:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 忽略或取消忽略的API（path, method, flag）
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/system.SysIgnoreApi'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 忽略API成功
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -2178,6 +3007,34 @@ paths:
       summary: 忽略API
       tags:
       - IgnoreApi
+  /api/setApiRoles:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: API路径、请求方法和角色ID列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetApiAuthorities'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 全量覆盖某API关联的角色列表
+      tags:
+      - SysApi
   /api/syncApi:
     get:
       consumes:
@@ -2191,6 +3048,21 @@ paths:
             allOf:
             - $ref: '#/definitions/response.Response'
             - properties:
+                data:
+                  properties:
+                    deleteApis:
+                      items:
+                        $ref: '#/definitions/system.SysApi'
+                      type: array
+                    ignoreApis:
+                      items:
+                        $ref: '#/definitions/system.SysApi'
+                      type: array
+                    newApis:
+                      items:
+                        $ref: '#/definitions/system.SysApi'
+                      type: array
+                  type: object
                 msg:
                   type: string
               type: object
@@ -2387,30 +3259,56 @@ paths:
     post:
       consumes:
       - application/json
-      parameters:
-      - description: 页码, 每页大小
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/request.PageInfo'
       produces:
       - application/json
       responses:
         "200":
-          description: 分页获取角色列表,返回包括列表,总数,页码,每页数量
+          description: 获取角色列表
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  items:
+                    $ref: '#/definitions/system.SysAuthority'
+                  type: array
                 msg:
                   type: string
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 分页获取角色列表
+      summary: 获取角色列表
+      tags:
+      - Authority
+  /authority/getUsersByAuthority:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色ID
+        in: query
+        name: authorityId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    type: integer
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取拥有指定角色的用户ID列表
       tags:
       - Authority
   /authority/setDataAuthority:
@@ -2439,6 +3337,34 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: 设置角色资源权限
+      tags:
+      - Authority
+  /authority/setRoleUsers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 角色ID和用户ID列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetRoleUsers'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 全量覆盖某角色关联的用户列表
       tags:
       - Authority
   /authority/updateAuthority:
@@ -2475,6 +3401,12 @@ paths:
     post:
       consumes:
       - application/json
+      parameters:
+      - description: 菜单按钮ID
+        in: query
+        name: id
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -2686,54 +3618,6 @@ paths:
       summary: 删除回滚记录
       tags:
       - AutoCode
-  /autoCode/getColumn:
-    get:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 获取当前表所有字段
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  additionalProperties: true
-                  type: object
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 获取当前表所有字段
-      tags:
-      - AutoCode
-  /autoCode/getDB:
-    get:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 获取当前所有数据库
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  additionalProperties: true
-                  type: object
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 获取当前所有数据库
-      tags:
-      - AutoCode
   /autoCode/getMeta:
     post:
       consumes:
@@ -2789,6 +3673,27 @@ paths:
       summary: 获取package
       tags:
       - AutoCodePackage
+  /autoCode/getPluginList:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取插件列表成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/response.PluginInfo'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取插件列表
+      tags:
+      - AutoCodePlugin
   /autoCode/getSysHistory:
     post:
       consumes:
@@ -2810,37 +3715,20 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysAutoCodeHistory'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
       security:
       - ApiKeyAuth: []
       summary: 查询回滚记录
-      tags:
-      - AutoCode
-  /autoCode/getTables:
-    get:
-      consumes:
-      - application/json
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 获取当前数据库所有表
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  additionalProperties: true
-                  type: object
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 获取当前数据库所有表
       tags:
       - AutoCode
   /autoCode/getTemplates:
@@ -2871,11 +3759,18 @@ paths:
     post:
       consumes:
       - application/json
+      parameters:
+      - description: 初始化API参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.InitApi'
       produces:
       - application/json
       responses:
         "200":
-          description: 打包插件成功
+          description: 初始化插件API成功
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -2888,18 +3783,56 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 打包插件
+      summary: 初始化插件API
+      tags:
+      - AutoCodePlugin
+  /autoCode/initDictionary:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 初始化字典参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.InitDictionary'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 初始化插件字典成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 初始化插件字典
       tags:
       - AutoCodePlugin
   /autoCode/initMenu:
     post:
       consumes:
       - application/json
+      parameters:
+      - description: 初始化菜单参数
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.InitMenu'
       produces:
       - application/json
       responses:
         "200":
-          description: 打包插件成功
+          description: 初始化插件菜单成功
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -2912,7 +3845,7 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 打包插件
+      summary: 初始化插件菜单
       tags:
       - AutoCodePlugin
   /autoCode/installPlugin:
@@ -2946,6 +3879,176 @@ paths:
       summary: 安装插件
       tags:
       - AutoCodePlugin
+  /autoCode/mcp:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: MCP工具定义
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.AutoMcpTool'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 生成MCP工具模板
+      tags:
+      - AutoCode
+  /autoCode/mcpList:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 工具列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取MCP工具列表
+      tags:
+      - AutoCode
+  /autoCode/mcpRoutes:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 路由列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取当前注册路由列表
+      tags:
+      - AutoCode
+  /autoCode/mcpStart:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 启动成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 启动MCP独立服务
+      tags:
+      - AutoCode
+  /autoCode/mcpStatus:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 状态与配置
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取MCP独立服务运行状态
+      tags:
+      - AutoCode
+  /autoCode/mcpStop:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 停用成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 停用MCP独立服务
+      tags:
+      - AutoCode
+  /autoCode/mcpTest:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 工具名称name与调用参数arguments
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.AutoMcpTestReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 测试调用MCP工具返回内容
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    type: object
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 测试调用MCP工具
+      tags:
+      - AutoCode
   /autoCode/preview:
     post:
       consumes:
@@ -3005,6 +4108,36 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: 打包插件
+      tags:
+      - AutoCodePlugin
+  /autoCode/removePlugin:
+    post:
+      parameters:
+      - description: 插件名称
+        in: query
+        name: pluginName
+        required: true
+        type: string
+      - description: 插件类型
+        in: query
+        name: pluginType
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除插件成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 删除插件
       tags:
       - AutoCodePlugin
   /autoCode/rollback:
@@ -3084,34 +4217,6 @@ paths:
       summary: 用户登录
       tags:
       - Base
-  /casbin/UpdateCasbin:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: 权限id, 权限模型列表
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/request.CasbinInReceive'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 更新角色api权限
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 更新角色api权限
-      tags:
-      - Casbin
   /casbin/getPolicyPathByAuthorityId:
     post:
       consumes:
@@ -3140,6 +4245,34 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: 获取权限列表
+      tags:
+      - Casbin
+  /casbin/updateCasbin:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 权限id, 权限模型列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CasbinInReceive'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新角色api权限
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 更新角色api权限
       tags:
       - Casbin
   /customer/customer:
@@ -3302,7 +4435,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/example.ExaCustomer'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -3477,7 +4617,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/example.ExaFileUploadAndDownload'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -3544,11 +4691,19 @@ paths:
       consumes:
       - multipart/form-data
       parameters:
-      - description: 上传文件示例
+      - description: 上传文件
         in: formData
         name: file
         required: true
         type: file
+      - description: 是否不保存记录（1为不保存，默认0）
+        in: query
+        name: noSave
+        type: string
+      - description: 附件分类ID（默认0）
+        in: formData
+        name: classId
+        type: string
       produces:
       - application/json
       responses:
@@ -3601,12 +4756,11 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: 删除公告
-        in: body
-        name: data
+      - description: 公告ID
+        in: query
+        name: ID
         required: true
-        schema:
-          $ref: '#/definitions/model.Info'
+        type: string
       produces:
       - application/json
       responses:
@@ -3628,6 +4782,15 @@ paths:
     delete:
       consumes:
       - application/json
+      parameters:
+      - collectionFormat: csv
+        description: 公告ID列表
+        in: query
+        items:
+          type: string
+        name: IDs[]
+        required: true
+        type: array
       produces:
       - application/json
       responses:
@@ -3650,30 +4813,11 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: 主键ID
+      - description: 用id查询公告
         in: query
         name: ID
-        type: integer
-      - description: 内容
-        in: query
-        name: content
+        required: true
         type: string
-      - description: 创建时间
-        in: query
-        name: createdAt
-        type: string
-      - description: 标题
-        in: query
-        name: title
-        type: string
-      - description: 更新时间
-        in: query
-        name: updatedAt
-        type: string
-      - description: 作者
-        in: query
-        name: userID
-        type: integer
       produces:
       - application/json
       responses:
@@ -3747,7 +4891,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/model.Info'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -3889,6 +5040,33 @@ paths:
       summary: jwt加入黑名单
       tags:
       - Jwt
+  /mcpApi/getCallerCapabilities:
+    get:
+      parameters:
+      - description: 是否包含参数与响应 Schema（默认 false）
+        in: query
+        name: includeSchemas
+        required: true
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 能力目录
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.CallerCapabilityCatalog'
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取当前登录用户可见的渐进式 MCP 能力目录
+      tags:
+      - AutoCode
   /menu/addBaseMenu:
     post:
       consumes:
@@ -4005,18 +5183,11 @@ paths:
       - Menu
   /menu/getBaseMenuTree:
     post:
-      parameters:
-      - description: 空
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/request.Empty'
       produces:
       - application/json
       responses:
         "200":
-          description: 获取用户动态路由,返回包括系统菜单列表
+          description: 获取基础菜单树,返回包括系统菜单列表
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -4028,18 +5199,11 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 获取用户动态路由
+      summary: 获取基础菜单树
       tags:
       - AuthorityMenu
   /menu/getMenu:
     post:
-      parameters:
-      - description: 空
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/request.Empty'
       produces:
       - application/json
       responses:
@@ -4094,32 +5258,85 @@ paths:
     post:
       consumes:
       - application/json
-      parameters:
-      - description: 页码, 每页大小
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/request.PageInfo'
       produces:
       - application/json
       responses:
         "200":
-          description: 分页获取基础menu列表,返回包括列表,总数,页码,每页数量
+          description: 获取基础menu列表
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  items:
+                    $ref: '#/definitions/system.SysBaseMenu'
+                  type: array
                 msg:
                   type: string
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 分页获取基础menu列表
+      summary: 获取基础menu列表
       tags:
       - Menu
+  /menu/getMenuRoles:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 菜单ID
+        in: query
+        name: menuId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取拥有指定菜单的角色ID列表
+      tags:
+      - AuthorityMenu
+  /menu/setMenuRoles:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 菜单ID和角色ID列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SetMenuAuthorities'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 全量覆盖某菜单关联的角色列表
+      tags:
+      - AuthorityMenu
   /menu/updateBaseMenu:
     post:
       consumes:
@@ -4148,6 +5365,104 @@ paths:
       summary: 更新菜单
       tags:
       - Menu
+  /sysApiToken/createApiToken:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户ID, 角色ID, 有效天数(-1为永久), 备注
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateSysApiTokenReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 签发ApiToken
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    token:
+                      type: string
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 签发ApiToken
+      tags:
+      - ApiToken
+  /sysApiToken/deleteApiToken:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Token ID
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/system.SysApiToken'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 作废成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 作废ApiToken
+      tags:
+      - ApiToken
+  /sysApiToken/getApiTokenList:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 页码, 每页大小, 搜索条件
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.SysApiTokenSearch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分页获取ApiToken列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysApiToken'
+                        type: array
+                    type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 分页获取ApiToken列表
+      tags:
+      - ApiToken
   /sysDictionary/createSysDictionary:
     post:
       consumes:
@@ -4204,6 +5519,63 @@ paths:
       summary: 删除SysDictionary
       tags:
       - SysDictionary
+  /sysDictionary/exportSysDictionary:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 主键ID
+        in: query
+        name: ID
+        type: integer
+      - description: 创建时间
+        in: query
+        name: createdAt
+        type: string
+      - description: 描述
+        in: query
+        name: desc
+        type: string
+      - description: 字典名（中）
+        in: query
+        name: name
+        type: string
+      - description: 父级字典ID
+        in: query
+        name: parentID
+        type: integer
+      - description: 状态
+        in: query
+        name: status
+        type: boolean
+      - description: 字典名（英）
+        in: query
+        name: type
+        type: string
+      - description: 更新时间
+        in: query
+        name: updatedAt
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 导出字典JSON
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 导出字典JSON（包含字典详情）
+      tags:
+      - SysDictionary
   /sysDictionary/findSysDictionary:
     get:
       consumes:
@@ -4225,6 +5597,10 @@ paths:
         in: query
         name: name
         type: string
+      - description: 父级字典ID
+        in: query
+        name: parentID
+        type: integer
       - description: 状态
         in: query
         name: status
@@ -4261,23 +5637,58 @@ paths:
     get:
       consumes:
       - application/json
+      parameters:
+      - description: 字典名（中）
+        in: query
+        name: name
+        type: string
       produces:
       - application/json
       responses:
         "200":
-          description: 分页获取SysDictionary列表,返回包括列表,总数,页码,每页数量
+          description: 获取SysDictionary列表
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  items:
+                    $ref: '#/definitions/system.SysDictionary'
+                  type: array
                 msg:
                   type: string
               type: object
       security:
       - ApiKeyAuth: []
       summary: 分页获取SysDictionary列表
+      tags:
+      - SysDictionary
+  /sysDictionary/importSysDictionary:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典JSON数据
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ImportSysDictionaryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 导入字典
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 导入字典JSON（包含字典详情）
       tags:
       - SysDictionary
   /sysDictionary/updateSysDictionary:
@@ -4377,6 +5788,10 @@ paths:
         in: query
         name: createdAt
         type: string
+      - description: 禁用状态，根据status字段动态计算
+        in: query
+        name: disabled
+        type: boolean
       - description: 扩展值
         in: query
         name: extend
@@ -4384,6 +5799,18 @@ paths:
       - description: 展示值
         in: query
         name: label
+        type: string
+      - description: 层级深度，从0开始
+        in: query
+        name: level
+        type: integer
+      - description: 父级字典详情ID
+        in: query
+        name: parentID
+        type: integer
+      - description: 层级路径，如 "1,2,3"
+        in: query
+        name: path
         type: string
       - description: 排序标记
         in: query
@@ -4425,6 +5852,138 @@ paths:
       summary: 用id查询SysDictionaryDetail
       tags:
       - SysDictionaryDetail
+  /sysDictionaryDetail/getDictionaryDetailsByParent:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 是否包含子级数据
+        in: query
+        name: includeChildren
+        type: boolean
+      - description: 父级字典详情ID，为空时获取顶级
+        in: query
+        name: parentID
+        type: integer
+      - description: 字典ID
+        in: query
+        name: sysDictionaryID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取字典详情列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/system.SysDictionaryDetail'
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 根据父级ID获取字典详情
+      tags:
+      - SysDictionaryDetail
+  /sysDictionaryDetail/getDictionaryPath:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典详情ID
+        in: query
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取字典详情路径
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/system.SysDictionaryDetail'
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取字典详情的完整路径
+      tags:
+      - SysDictionaryDetail
+  /sysDictionaryDetail/getDictionaryTreeList:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典ID
+        in: query
+        name: sysDictionaryID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取字典详情树形结构
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/system.SysDictionaryDetail'
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 获取字典详情树形结构
+      tags:
+      - SysDictionaryDetail
+  /sysDictionaryDetail/getDictionaryTreeListByType:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 字典类型
+        in: query
+        name: type
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取字典详情树形结构
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/system.SysDictionaryDetail'
+                  type: array
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 根据字典类型获取字典详情树形结构
+      tags:
+      - SysDictionaryDetail
   /sysDictionaryDetail/getSysDictionaryDetailList:
     get:
       consumes:
@@ -4438,6 +5997,10 @@ paths:
         in: query
         name: createdAt
         type: string
+      - description: 禁用状态，根据status字段动态计算
+        in: query
+        name: disabled
+        type: boolean
       - description: 扩展值
         in: query
         name: extend
@@ -4450,6 +6013,10 @@ paths:
         in: query
         name: label
         type: string
+      - description: 层级深度，用于查询指定层级的数据
+        in: query
+        name: level
+        type: integer
       - description: 页码
         in: query
         name: page
@@ -4458,6 +6025,14 @@ paths:
         in: query
         name: pageSize
         type: integer
+      - description: 父级字典详情ID，用于查询指定父级下的子项
+        in: query
+        name: parentID
+        type: integer
+      - description: 层级路径，如 "1,2,3"
+        in: query
+        name: path
+        type: string
       - description: 排序标记
         in: query
         name: sort
@@ -4488,7 +6063,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysDictionaryDetail'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -4525,18 +6107,230 @@ paths:
       summary: 更新SysDictionaryDetail
       tags:
       - SysDictionaryDetail
-  /sysExportTemplate/ExportTemplate:
+  /sysError/createSysError:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 创建错误日志
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/system.SysError'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 创建错误日志
+      tags:
+      - SysError
+  /sysError/deleteSysError:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: 错误日志ID
+        in: query
+        name: ID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 删除错误日志
+      tags:
+      - SysError
+  /sysError/deleteSysErrorByIds:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - collectionFormat: csv
+        description: 错误日志ID列表
+        in: query
+        items:
+          type: string
+        name: IDs[]
+        required: true
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 批量删除成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 批量删除错误日志
+      tags:
+      - SysError
+  /sysError/findSysError:
     get:
       consumes:
       - application/json
+      parameters:
+      - description: 用id查询错误日志
+        in: query
+        name: ID
+        required: true
+        type: integer
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: 查询成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/system.SysError'
+                msg:
+                  type: string
+              type: object
       security:
       - ApiKeyAuth: []
-      summary: 导出表格模板
+      summary: 用id查询错误日志
       tags:
-      - SysExportTemplate
+      - SysError
+  /sysError/getSysErrorList:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - collectionFormat: csv
+        in: query
+        items:
+          type: string
+        name: createdAtRange[]
+        type: array
+      - in: query
+        name: form
+        type: string
+      - in: query
+        name: info
+        type: string
+      - description: 关键字
+        in: query
+        name: keyword
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页大小
+        in: query
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysError'
+                        type: array
+                    type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 分页获取错误日志列表
+      tags:
+      - SysError
+  /sysError/getSysErrorSolution:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 错误日志ID
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 处理已提交
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 根据ID触发处理：标记为处理中，1分钟后自动改为处理完成
+      tags:
+      - SysError
+  /sysError/updateSysError:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 更新错误日志
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/system.SysError'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 更新错误日志
+      tags:
+      - SysError
   /sysExportTemplate/createSysExportTemplate:
     post:
       consumes:
@@ -4618,6 +6412,42 @@ paths:
       summary: 导出表格
       tags:
       - SysExportTemplate
+  /sysExportTemplate/exportExcelByToken:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - ApiKeyAuth: []
+      summary: 导出表格
+      tags:
+      - ExportExcelByToken
+  /sysExportTemplate/exportTemplate:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - ApiKeyAuth: []
+      summary: 导出表格模板
+      tags:
+      - SysExportTemplate
+  /sysExportTemplate/exportTemplateByToken:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses: {}
+      security:
+      - ApiKeyAuth: []
+      summary: 通过token导出表格模板
+      tags:
+      - ExportTemplateByToken
   /sysExportTemplate/findSysExportTemplate:
     get:
       consumes:
@@ -4635,6 +6465,10 @@ paths:
         in: query
         name: dbName
         type: string
+      - description: 自定义导入SQL
+        in: query
+        name: importSql
+        type: string
       - in: query
         name: limit
         type: integer
@@ -4644,6 +6478,10 @@ paths:
         type: string
       - in: query
         name: order
+        type: string
+      - description: 自定义导出SQL
+        in: query
+        name: sql
         type: string
       - description: 表名称
         in: query
@@ -4693,6 +6531,10 @@ paths:
       - in: query
         name: endCreatedAt
         type: string
+      - description: 自定义导入SQL
+        in: query
+        name: importSql
+        type: string
       - description: 关键字
         in: query
         name: keyword
@@ -4715,6 +6557,10 @@ paths:
         in: query
         name: pageSize
         type: integer
+      - description: 自定义导出SQL
+        in: query
+        name: sql
+        type: string
       - in: query
         name: startCreatedAt
         type: string
@@ -4758,6 +6604,39 @@ paths:
       summary: 导入表格
       tags:
       - SysImportTemplate
+  /sysExportTemplate/previewSQL:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 导出模板ID
+        in: query
+        name: templateID
+        required: true
+        type: string
+      - description: 查询参数编码字符串，参考 ExportExcel 组件
+        in: query
+        name: params
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 预览最终生成的SQL（不执行查询，仅返回SQL字符串）
+      tags:
+      - SysExportTemplate
   /sysExportTemplate/updateSysExportTemplate:
     put:
       consumes:
@@ -4781,22 +6660,22 @@ paths:
       summary: 更新导出模板
       tags:
       - SysExportTemplate
-  /sysOperationRecord/createSysOperationRecord:
-    post:
+  /sysLoginLog/deleteLoginLog:
+    delete:
       consumes:
       - application/json
       parameters:
-      - description: 创建SysOperationRecord
+      - description: 登录日志ID
         in: body
         name: data
         required: true
         schema:
-          $ref: '#/definitions/system.SysOperationRecord'
+          $ref: '#/definitions/system.SysLoginLog'
       produces:
       - application/json
       responses:
         "200":
-          description: 创建SysOperationRecord
+          description: 删除成功
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -4806,9 +6685,139 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 创建SysOperationRecord
+      summary: 删除登录日志
       tags:
-      - SysOperationRecord
+      - LoginLog
+  /sysLoginLog/deleteLoginLogByIds:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: 批量删除登录日志ID列表
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.IdsReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 批量删除成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 批量删除登录日志
+      tags:
+      - LoginLog
+  /sysLoginLog/findLoginLog:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 登录日志ID
+        in: query
+        name: ID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 查询成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/system.SysLoginLog'
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 用id查询登录日志
+      tags:
+      - LoginLog
+  /sysLoginLog/getLoginLogList:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 主键ID
+        in: query
+        name: ID
+        type: integer
+      - in: query
+        name: agent
+        type: string
+      - description: 创建时间
+        in: query
+        name: createdAt
+        type: string
+      - in: query
+        name: errorMessage
+        type: string
+      - in: query
+        name: ip
+        type: string
+      - description: 关键字
+        in: query
+        name: keyword
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页大小
+        in: query
+        name: pageSize
+        type: integer
+      - in: query
+        name: status
+        type: boolean
+      - description: 更新时间
+        in: query
+        name: updatedAt
+        type: string
+      - in: query
+        name: userId
+        type: integer
+      - in: query
+        name: username
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分页获取登录日志列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysLoginLog'
+                        type: array
+                    type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 分页获取登录日志列表
+      tags:
+      - LoginLog
   /sysOperationRecord/deleteSysOperationRecord:
     delete:
       consumes:
@@ -5021,7 +7030,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysOperationRecord'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -5063,12 +7079,11 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: 删除参数
-        in: body
-        name: data
+      - description: 参数ID
+        in: query
+        name: ID
         required: true
-        schema:
-          $ref: '#/definitions/system.SysParams'
+        type: string
       produces:
       - application/json
       responses:
@@ -5090,6 +7105,15 @@ paths:
     delete:
       consumes:
       - application/json
+      parameters:
+      - collectionFormat: csv
+        description: 参数ID列表
+        in: query
+        items:
+          type: string
+        name: IDs[]
+        required: true
+        type: array
       produces:
       - application/json
       responses:
@@ -5112,35 +7136,9 @@ paths:
       consumes:
       - application/json
       parameters:
-      - description: 主键ID
+      - description: 用id查询参数
         in: query
         name: ID
-        type: integer
-      - description: 创建时间
-        in: query
-        name: createdAt
-        type: string
-      - description: 参数说明
-        in: query
-        name: desc
-        type: string
-      - description: 参数键
-        in: query
-        name: key
-        required: true
-        type: string
-      - description: 参数名称
-        in: query
-        name: name
-        required: true
-        type: string
-      - description: 更新时间
-        in: query
-        name: updatedAt
-        type: string
-      - description: 参数值
-        in: query
-        name: value
         required: true
         type: string
       produces:
@@ -5230,7 +7228,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysParams'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -5267,6 +7272,253 @@ paths:
       summary: 更新参数
       tags:
       - SysParams
+  /sysVersion/deleteSysVersion:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: 版本ID
+        in: query
+        name: ID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 删除版本管理
+      tags:
+      - SysVersion
+  /sysVersion/deleteSysVersionByIds:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - collectionFormat: csv
+        description: 版本ID列表
+        in: query
+        items:
+          type: string
+        name: IDs[]
+        required: true
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 批量删除成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 批量删除版本管理
+      tags:
+      - SysVersion
+  /sysVersion/downloadVersionJson:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 版本ID
+        in: query
+        name: ID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 下载成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 下载版本JSON数据
+      tags:
+      - SysVersion
+  /sysVersion/exportVersion:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 创建发版数据
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ExportVersionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 创建发版数据
+      tags:
+      - SysVersion
+  /sysVersion/findSysVersion:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用id查询版本管理
+        in: query
+        name: ID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 查询成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/system.SysVersion'
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 用id查询版本管理
+      tags:
+      - SysVersion
+  /sysVersion/getSysVersionList:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - collectionFormat: csv
+        in: query
+        items:
+          type: string
+        name: createdAtRange[]
+        type: array
+      - description: 关键字
+        in: query
+        name: keyword
+        type: string
+      - description: 页码
+        in: query
+        name: page
+        type: integer
+      - description: 每页大小
+        in: query
+        name: pageSize
+        type: integer
+      - in: query
+        name: versionCode
+        type: string
+      - in: query
+        name: versionName
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysVersion'
+                        type: array
+                    type: object
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 分页获取版本管理列表
+      tags:
+      - SysVersion
+  /sysVersion/getSysVersionPublic:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: object
+                msg:
+                  type: string
+              type: object
+      summary: 不需要鉴权的版本管理接口
+      tags:
+      - SysVersion
+  /sysVersion/importVersion:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 版本JSON数据
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ImportVersionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 导入成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 导入版本数据
+      tags:
+      - SysVersion
   /system/getServerInfo:
     post:
       produces:
@@ -5316,7 +7568,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: 重启系统
+          description: 重载系统
           schema:
             allOf:
             - $ref: '#/definitions/response.Response'
@@ -5326,7 +7578,7 @@ paths:
               type: object
       security:
       - ApiKeyAuth: []
-      summary: 重启系统
+      summary: 重载系统
       tags:
       - System
   /system/setSystemConfig:
@@ -5355,69 +7607,6 @@ paths:
       summary: 设置配置文件内容
       tags:
       - System
-  /user/SetSelfInfo:
-    put:
-      consumes:
-      - application/json
-      parameters:
-      - description: ID, 用户名, 昵称, 头像链接
-        in: body
-        name: data
-        required: true
-        schema:
-          $ref: '#/definitions/system.SysUser'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 设置用户信息
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  additionalProperties: true
-                  type: object
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 设置用户信息
-      tags:
-      - SysUser
-  /user/SetSelfSetting:
-    put:
-      consumes:
-      - application/json
-      parameters:
-      - description: 用户配置数据
-        in: body
-        name: data
-        required: true
-        schema:
-          additionalProperties: true
-          type: object
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: 设置用户配置
-          schema:
-            allOf:
-            - $ref: '#/definitions/response.Response'
-            - properties:
-                data:
-                  additionalProperties: true
-                  type: object
-                msg:
-                  type: string
-              type: object
-      security:
-      - ApiKeyAuth: []
-      summary: 设置用户配置
-      tags:
-      - SysUser
   /user/admin_register:
     post:
       parameters:
@@ -5543,7 +7732,14 @@ paths:
             - $ref: '#/definitions/response.Response'
             - properties:
                 data:
-                  $ref: '#/definitions/response.PageResult'
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/system.SysUser'
+                        type: array
+                    type: object
                 msg:
                   type: string
               type: object
@@ -5576,6 +7772,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: 重置用户密码
+      tags:
+      - SysUser
+  /user/setSelfInfo:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 昵称, 头像链接, 手机号, 邮箱, 启用状态
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/request.ChangeUserInfo'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置用户信息
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 设置用户信息
+      tags:
+      - SysUser
+  /user/setSelfSetting:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 用户配置数据
+        in: body
+        name: data
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置用户配置
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                msg:
+                  type: string
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: 设置用户配置
       tags:
       - SysUser
   /user/setUserAuthorities:

@@ -1,6 +1,6 @@
 {
   "name": "gin-vue-admin",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "private": true,
   "packageManager": "pnpm@10.34.8",
   "scripts": {

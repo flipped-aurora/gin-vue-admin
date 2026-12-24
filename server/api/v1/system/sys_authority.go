@@ -153,12 +153,11 @@ func (a *AuthorityApi) UpdateAuthority(c *gin.Context) {
 
 // GetAuthorityList
 // @Tags      Authority
-// @Summary   分页获取角色列表
+// @Summary   获取角色列表
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      request.PageInfo                                        true  "页码, 每页大小"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "分页获取角色列表,返回包括列表,总数,页码,每页数量"
+// @Success   200   {object}  response.Response{data=[]system.SysAuthority,msg=string}  "获取角色列表"
 // @Router    /authority/getAuthorityList [post]
 func (a *AuthorityApi) GetAuthorityList(c *gin.Context) {
 	authorityID := utils.GetUserAuthorityId(c)

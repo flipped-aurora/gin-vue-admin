@@ -8,6 +8,14 @@
             <el-button
               size="small"
               type="primary"
+              plain
+              @click="desktopConnectVisible = true"
+            >
+              连接桌面端
+            </el-button>
+            <el-button
+              size="small"
+              type="primary"
               :loading="actionLoading.start"
               :disabled="disableStart"
               @click="handleStartMcp"
@@ -282,6 +290,63 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 一键连接 GVA Harness 桌面端弹窗（自动带上当前真实 API 入口与网页地址，零配置接入） -->
+    <el-dialog
+      v-model="desktopConnectVisible"
+      title="一键连接 GVA Harness 桌面端"
+      width="560px"
+      destroy-on-close
+    >
+      <div class="space-y-4">
+        <div class="rounded border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 space-y-1">
+          <div>已自动识别当前部署环境的真实路由，无需记忆或手填 <code>/api</code>、<code>/mcp</code> 等反代路径：</div>
+          <div>
+            <strong>后台网页：</strong><code class="ml-1">{{ desktopConnectInfo.adminWebUrl }}</code>
+          </div>
+          <div>
+            <strong>后端 API：</strong><code class="ml-1">{{ desktopConnectInfo.serverUrl }}</code>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-medium">
+            方式一：直接唤起本机已安装的 GVA Harness（推荐）
+          </div>
+          <el-button
+            type="primary"
+            class="w-full"
+            @click="launchHarnessDesktop"
+          >
+            一键打开 GVA Harness 并自动填好连接信息
+          </el-button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-medium">
+            方式二：复制连接码发给团队成员（粘贴到客户端「后台网址或连接码」框即自动完成配置）
+          </div>
+          <el-input
+            :model-value="desktopConnectCode"
+            type="textarea"
+            :rows="3"
+            readonly
+          />
+          <div class="flex justify-end gap-2">
+            <el-button @click="copyDesktopValue(desktopConnectInfo.serverUrl, '后端 API 地址')">
+              仅复制 API 地址
+            </el-button>
+            <el-button
+              type="primary"
+              plain
+              @click="copyDesktopValue(desktopConnectCode, '一键连接码')"
+            >
+              复制连接码
+            </el-button>
+          </div>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -307,6 +372,62 @@ defineOptions({
 })
 
 const userStore = useUserStore()
+
+// 一键连接 GVA Harness 桌面端（自动读取当前浏览器的 origin 与 VITE_BASE_API）
+const desktopConnectVisible = ref(false)
+
+const desktopConnectInfo = computed(() => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const rawBaseApi = String(import.meta.env.VITE_BASE_API || '/api').trim()
+  let serverUrl = rawBaseApi
+  if (!/^https?:\/\//i.test(rawBaseApi)) {
+    const cleanPath = rawBaseApi.startsWith('/') ? rawBaseApi : `/${rawBaseApi}`
+    serverUrl = `${origin}${cleanPath}`.replace(/\/+$/, '')
+  } else {
+    serverUrl = rawBaseApi.replace(/\/+$/, '')
+  }
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : ''
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1'
+  return {
+    name: isLocal ? '本机开发环境' : hostname || 'GVA 后台',
+    envTag: isLocal ? 'dev' : 'prod',
+    serverUrl,
+    adminWebUrl: origin,
+    username: userStore.userInfo?.userName || ''
+  }
+})
+
+const encodeBase64Url = (obj) => {
+  const json = JSON.stringify(obj)
+  const bytes = new TextEncoder().encode(json)
+  let bin = ''
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b)
+  })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
+const desktopConnectCode = computed(() => {
+  return `GVA-CONNECT:${encodeBase64Url(desktopConnectInfo.value)}`
+})
+
+const desktopDeepLinkUrl = computed(() => {
+  return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(desktopConnectInfo.value))}`
+})
+
+const launchHarnessDesktop = () => {
+  window.location.href = desktopDeepLinkUrl.value
+  ElMessage.success('已尝试唤起 GVA Harness；若未自动弹出，请点击下方「复制连接码」粘贴到客户端')
+}
+
+const copyDesktopValue = async (val, label) => {
+  try {
+    await navigator.clipboard.writeText(val)
+    ElMessage.success(`已复制${label}`)
+  } catch {
+    ElMessage.warning('浏览器限制了自动复制，请手动全选复制')
+  }
+}
 
 const emptyStatus = () => ({
   state: 'stopped',

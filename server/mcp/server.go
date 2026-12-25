@@ -74,3 +74,16 @@ func NewStreamableHTTPServer() *mcpServer.StreamableHTTPServer {
 
 	return handler
 }
+
+// NewEmbeddedHTTPHandler 返回可直接挂载到主 Gin 路由组（PublicGroup.Any("/mcp", ...)）上的 MCP Streamable HTTP Handler。
+// 无论前端 Nginx 将后端 API 反代为何种前缀（/api、/prod-api、/backend 或独立子域），
+// 客户端只需沿着同一 API 入口访问 ${serverUrl}/mcp 即可连通，无需额外配置独立 8889 端口反代。
+func NewEmbeddedHTTPHandler() http.Handler {
+	cfg := global.GVA_CONFIG.MCP
+	opts := []mcpServer.StreamableHTTPOption{
+		mcpServer.WithHTTPContextFunc(WithHTTPRequestContext),
+		mcpServer.WithStateLess(cfg.EffectiveStateless()),
+	}
+	handler := mcpServer.NewStreamableHTTPServer(NewMCPServer(), opts...)
+	return withMCPHTTPAuth(handler)
+}

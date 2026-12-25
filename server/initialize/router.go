@@ -6,6 +6,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/docs"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	mcpTool "github.com/flipped-aurora/gin-vue-admin/server/mcp"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/router"
 	"github.com/gin-gonic/gin"
@@ -76,6 +77,19 @@ func Routers() *gin.Engine {
 		PublicGroup.GET("/health", func(c *gin.Context) {
 			c.JSON(http.StatusOK, "ok")
 		})
+		// 同主端口挂载 MCP Streamable HTTP 入口（随 RouterPrefix 及任意 Nginx API 反代前缀自动生效）
+		mcpPath := global.GVA_CONFIG.MCP.Path
+		if mcpPath == "" {
+			mcpPath = "/mcp"
+		}
+		if mcpPath[0] != '/' {
+			mcpPath = "/" + mcpPath
+		}
+		embeddedMcpHandler := mcpTool.NewEmbeddedHTTPHandler()
+		PublicGroup.Any(mcpPath, gin.WrapH(embeddedMcpHandler))
+		if mcpPath != "/mcp" {
+			PublicGroup.Any("/mcp", gin.WrapH(embeddedMcpHandler))
+		}
 	}
 	{
 		systemRouter.InitBaseRouter(PublicGroup) // 注册基础功能路由 不做鉴权

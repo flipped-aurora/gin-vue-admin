@@ -70,3 +70,35 @@ func TestNewTimerTask(t *testing.T) {
 		fmt.Println(a, b, c)
 	}
 }
+
+// 添加失败的任务不应出现在任务列表中
+func TestAddTaskWithInvalidSpec(t *testing.T) {
+	const cronName, taskName = "invalid", "无效任务"
+	adds := map[string]func(tm Timer) error{
+		"AddTaskByFunc": func(tm Timer) error {
+			_, err := tm.AddTaskByFunc(cronName, "invalid spec", mockFunc, taskName)
+			return err
+		},
+		"AddTaskByFuncWithSecond": func(tm Timer) error {
+			_, err := tm.AddTaskByFuncWithSecond(cronName, "invalid spec", mockFunc, taskName)
+			return err
+		},
+		"AddTaskByJob": func(tm Timer) error {
+			_, err := tm.AddTaskByJob(cronName, "invalid spec", job, taskName)
+			return err
+		},
+		"AddTaskByJobWithSeconds": func(tm Timer) error {
+			_, err := tm.AddTaskByJobWithSeconds(cronName, "invalid spec", job, taskName)
+			return err
+		},
+	}
+	for name, add := range adds {
+		t.Run(name, func(t *testing.T) {
+			tm := NewTimerTask()
+			defer tm.Close()
+			assert.Error(t, add(tm))
+			_, ok := tm.FindTask(cronName, taskName)
+			assert.False(t, ok)
+		})
+	}
+}

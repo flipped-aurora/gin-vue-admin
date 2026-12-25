@@ -119,6 +119,8 @@ func removeNDaysFolders(dir string, days int) error {
 			if err != nil {
 				return err
 			}
+			// 目录已删除，跳过遍历其内容，否则会因文件不存在而中断清理
+			return filepath.SkipDir
 		}
 		return nil
 	})

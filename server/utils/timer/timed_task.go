@@ -63,13 +63,16 @@ func (t *timer) AddTaskByFunc(cronName string, spec string, fun func(), taskName
 		}
 	}
 	id, err := t.cronList[cronName].corn.AddFunc(spec, fun)
+	if err != nil {
+		return id, err
+	}
 	t.cronList[cronName].corn.Start()
 	t.cronList[cronName].tasks[id] = &task{
 		EntryID:  id,
 		Spec:     spec,
 		TaskName: taskName,
 	}
-	return id, err
+	return id, nil
 }
 
 // AddTaskByFuncWithSecond 通过函数的方法使用WithSeconds添加任务
@@ -85,13 +88,16 @@ func (t *timer) AddTaskByFuncWithSecond(cronName string, spec string, fun func()
 		}
 	}
 	id, err := t.cronList[cronName].corn.AddFunc(spec, fun)
+	if err != nil {
+		return id, err
+	}
 	t.cronList[cronName].corn.Start()
 	t.cronList[cronName].tasks[id] = &task{
 		EntryID:  id,
 		Spec:     spec,
 		TaskName: taskName,
 	}
-	return id, err
+	return id, nil
 }
 
 // AddTaskByJob 通过接口的方法添加任务
@@ -106,13 +112,16 @@ func (t *timer) AddTaskByJob(cronName string, spec string, job interface{ Run() 
 		}
 	}
 	id, err := t.cronList[cronName].corn.AddJob(spec, job)
+	if err != nil {
+		return id, err
+	}
 	t.cronList[cronName].corn.Start()
 	t.cronList[cronName].tasks[id] = &task{
 		EntryID:  id,
 		Spec:     spec,
 		TaskName: taskName,
 	}
-	return id, err
+	return id, nil
 }
 
 // AddTaskByJobWithSeconds 通过接口的方法添加任务
@@ -128,13 +137,16 @@ func (t *timer) AddTaskByJobWithSeconds(cronName string, spec string, job interf
 		}
 	}
 	id, err := t.cronList[cronName].corn.AddJob(spec, job)
+	if err != nil {
+		return id, err
+	}
 	t.cronList[cronName].corn.Start()
 	t.cronList[cronName].tasks[id] = &task{
 		EntryID:  id,
 		Spec:     spec,
 		TaskName: taskName,
 	}
-	return id, err
+	return id, nil
 }
 
 // FindCron 获取对应cronName的cron 可能会为空

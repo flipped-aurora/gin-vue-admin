@@ -61,14 +61,16 @@ func (z *ZapCore) Check(entry zapcore.Entry, check *zapcore.CheckedEntry) *zapco
 }
 
 func (z *ZapCore) Write(entry zapcore.Entry, fields []zapcore.Field) error {
+	// 仅影响当前这条日志，不能修改 z.Core，否则后续日志也会写入该目录
+	core := z.Core
 	for i := 0; i < len(fields); i++ {
 		if fields[i].Key == "business" || fields[i].Key == "folder" || fields[i].Key == "directory" {
 			syncer := z.WriteSyncer(fields[i].String)
-			z.Core = zapcore.NewCore(global.GVA_CONFIG.Zap.Encoder(), syncer, z.level)
+			core = zapcore.NewCore(global.GVA_CONFIG.Zap.Encoder(), syncer, z.level)
 		}
 	}
 	// 先写入原日志目标
-	err := z.Core.Write(entry, fields)
+	err := core.Write(entry, fields)
 
 	// 捕捉 Error 及以上级别日志并入库，且可提取 zap.Error(err) 的错误内容
 	if entry.Level >= zapcore.ErrorLevel {

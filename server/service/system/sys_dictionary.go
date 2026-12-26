@@ -170,17 +170,19 @@ func (dictionaryService *DictionaryService) ExportSysDictionary(id uint) (export
 		return nil, err
 	}
 
-	// 清空字典详情中的ID、创建时间、更新时间等字段
+	// 清空字典详情中的创建时间、更新时间等字段，保留ID和parentID供导入时还原层级
 	var cleanDetails []map[string]interface{}
 	for _, detail := range dictionary.SysDictionaryDetails {
 		cleanDetail := map[string]interface{}{
-			"label":  detail.Label,
-			"value":  detail.Value,
-			"extend": detail.Extend,
-			"status": detail.Status,
-			"sort":   detail.Sort,
-			"level":  detail.Level,
-			"path":   detail.Path,
+			"ID":       detail.ID,
+			"parentID": detail.ParentID,
+			"label":    detail.Label,
+			"value":    detail.Value,
+			"extend":   detail.Extend,
+			"status":   detail.Status,
+			"sort":     detail.Sort,
+			"level":    detail.Level,
+			"path":     detail.Path,
 		}
 		cleanDetails = append(cleanDetails, cleanDetail)
 	}
@@ -238,60 +240,17 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(jsonStr string) 
 			return err
 		}
 
-		// 处理字典详情
-		if len(importData.SysDictionaryDetails) > 0 {
-			// 创建一个映射来跟踪旧ID到新ID的对应关系
-			idMap := make(map[uint]uint)
-
-			// 第一遍：创建所有详情记录
-			for _, detail := range importData.SysDictionaryDetails {
-				// 验证必填字段
-				if detail.Label == "" || detail.Value == "" {
-					continue
-				}
-
-				// 记录旧ID
-				oldID := detail.ID
-
-				// 创建新的详情记录（ID会被GORM自动设置）
-				detailRecord := system.SysDictionaryDetail{
-					Label:           detail.Label,
-					Value:           detail.Value,
-					Extend:          detail.Extend,
-					Status:          detail.Status,
-					Sort:            detail.Sort,
-					Level:           detail.Level,
-					Path:            detail.Path,
-					SysDictionaryID: int(dictionary.ID),
-				}
-
-				// 创建详情记录
-				if err := tx.Create(&detailRecord).Error; err != nil {
-					return err
-				}
-
-				// 记录旧ID到新ID的映射
-				if oldID > 0 {
-					idMap[oldID] = detailRecord.ID
-				}
+		// 过滤缺少必填字段的字典详情
+		details := make([]system.SysDictionaryDetail, 0, len(importData.SysDictionaryDetails))
+		for _, detail := range importData.SysDictionaryDetails {
+			if detail.Label == "" || detail.Value == "" {
+				continue
 			}
-
-			// 第二遍：更新parent_id关系
-			for _, detail := range importData.SysDictionaryDetails {
-				if detail.ParentID != nil && *detail.ParentID > 0 && detail.ID > 0 {
-					if newID, exists := idMap[detail.ID]; exists {
-						if newParentID, parentExists := idMap[*detail.ParentID]; parentExists {
-							if err := tx.Model(&system.SysDictionaryDetail{}).
-								Where("id = ?", newID).
-								Update("parent_id", newParentID).Error; err != nil {
-								return err
-							}
-						}
-					}
-				}
-			}
+			details = append(details, detail)
 		}
 
-		return nil
+		// 按原有父子关系重建字典详情
+		tree := DictionaryDetailServiceApp.BuildDetailTree(details)
+		return DictionaryDetailServiceApp.createDetailTree(tx, dictionary.ID, nil, tree)
 	})
 }

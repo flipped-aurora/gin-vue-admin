@@ -303,20 +303,9 @@ func (sysVersionApi *SysVersionApi) ExportVersion(c *gin.Context) {
 			Desc:   dict.Desc,
 		}
 		
-		// 处理字典详情数据，清除ID和时间戳字段
-		cleanDetails := make([]system.SysDictionaryDetail, 0, len(dict.SysDictionaryDetails))
-		for _, detail := range dict.SysDictionaryDetails {
-			cleanDetail := system.SysDictionaryDetail{
-				Label:  detail.Label,
-				Value:  detail.Value,
-				Extend: detail.Extend,
-				Status: detail.Status,
-				Sort:   detail.Sort,
-				// 不复制 ID, CreatedAt, UpdatedAt, SysDictionaryID
-			}
-			cleanDetails = append(cleanDetails, cleanDetail)
-		}
-		cleanDict.SysDictionaryDetails = cleanDetails
+		// 处理字典详情数据，构建递归的children结构
+		detailTree := dictionaryDetailService.BuildDetailTree(dict.SysDictionaryDetails)
+		cleanDict.SysDictionaryDetails = cleanDictionaryDetails(detailTree)
 		
 		processedDicts = append(processedDicts, cleanDict)
 	}
@@ -483,4 +472,21 @@ func (sysVersionApi *SysVersionApi) ImportVersion(c *gin.Context) {
 	}
 
 	response.OkWithMessage("导入成功", c)
+}
+
+// cleanDictionaryDetails 递归清除字典详情的ID和时间戳字段
+func cleanDictionaryDetails(details []system.SysDictionaryDetail) []system.SysDictionaryDetail {
+	cleanDetails := make([]system.SysDictionaryDetail, 0, len(details))
+	for _, detail := range details {
+		cleanDetails = append(cleanDetails, system.SysDictionaryDetail{
+			Label:    detail.Label,
+			Value:    detail.Value,
+			Extend:   detail.Extend,
+			Status:   detail.Status,
+			Sort:     detail.Sort,
+			Children: cleanDictionaryDetails(detail.Children),
+			// 不复制 ID, CreatedAt, UpdatedAt, SysDictionaryID, ParentID
+		})
+	}
+	return cleanDetails
 }

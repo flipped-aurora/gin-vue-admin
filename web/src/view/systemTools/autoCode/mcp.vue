@@ -7,6 +7,12 @@
       <el-form-item label="工具描述" prop="description">
         <el-input type="textarea" v-model="form.description" placeholder="请输入工具描述" />
       </el-form-item>
+      <el-form-item label="工具分类" prop="category">
+        <el-radio-group v-model="form.category">
+          <el-radio value="dev">开发向（dev，仅 dev/test 环境暴露）</el-radio>
+          <el-radio value="business">业务向（business，可按策略在生产暴露）</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item label="参数列表">
         <el-table :data="form.params"  style="width: 100%">
           <el-table-column prop="name" label="参数名" width="120">
@@ -91,6 +97,7 @@ const formRef = ref(null)
 const form = reactive({
   name: '',
   description: '',
+  category: 'dev',
   type: '',
   params: [],
   response: []

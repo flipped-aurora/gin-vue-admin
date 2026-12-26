@@ -3,6 +3,7 @@ package request
 type AutoMcpTool struct {
 	Name        string `json:"name" form:"name" binding:"required"`
 	Description string `json:"description" form:"description" binding:"required"`
+	Category    string `json:"category" form:"category"` // 工具分类：dev（默认，开发向）或 business（业务向）
 	Params      []struct {
 		Name        string `json:"name" form:"name" binding:"required"`
 		Description string `json:"description" form:"description" binding:"required"`

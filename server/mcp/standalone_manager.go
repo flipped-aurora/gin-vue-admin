@@ -110,7 +110,7 @@ func GetManagedStandaloneStatus(ctx context.Context) ManagedStandaloneStatus {
 		PublicURL:        global.GVA_CONFIG.MCP.EffectivePublicURL(),
 		ExposeMode:       global.GVA_CONFIG.MCP.EffectiveExposeModeForEnv(),
 		ProductionLocked: !config.IsExplicitDevOrTestEnv(),
-		DevToolsAllowed:  global.GVA_CONFIG.MCP.AllowsStaticDevTools(),
+		DevToolsAllowed:  EffectiveExposeDevTools(nil),
 	}
 
 	if meta != nil {

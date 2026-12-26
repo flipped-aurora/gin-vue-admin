@@ -88,6 +88,15 @@
                   >前往初始化</el-button
                 >
               </el-form-item>
+              <div class="mt-2 flex items-center justify-center">
+                <el-button
+                  link
+                  type="primary"
+                  @click="desktopConnectVisible = true"
+                >
+                  使用 GVA Harness 桌面端登录 →
+                </el-button>
+              </div>
             </el-form>
           </div>
         </div>
@@ -120,6 +129,11 @@
         </a>
       </div>
     </BottomInfo>
+    <HarnessConnectDialog
+      v-model="desktopConnectVisible"
+      mode="login"
+      :username="loginFormData.username"
+    />
   </div>
 </template>
 
@@ -132,6 +146,7 @@
   import { useRouter } from 'vue-router'
   import { useUserStore } from '@/pinia/modules/user'
   import Logo from '@/components/logo/index.vue'
+  import HarnessConnectDialog from '@/components/harnessConnect/index.vue'
   import { isDev } from '@/utils/env.js'
 
   defineOptions({
@@ -139,6 +154,7 @@
   })
 
   const router = useRouter()
+  const desktopConnectVisible = ref(false)
   const captchaRequiredLength = ref(6)
   // 验证函数
   const checkUsername = (rule, value, callback) => {

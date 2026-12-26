@@ -1,0 +1,233 @@
+<template>
+  <el-dialog
+    v-model="visible"
+    :title="dialogTitle"
+    width="560px"
+    destroy-on-close
+    append-to-body
+  >
+    <div class="space-y-4">
+      <div class="rounded border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 space-y-1">
+        <div>已自动识别当前部署环境的真实路由，无需记忆或手填 <code>/api</code>、<code>/mcp</code> 等反代路径：</div>
+        <div>
+          <strong>后台网页：</strong>
+          <code class="ml-1 break-all">{{ desktopConnectInfo.adminWebUrl }}</code>
+        </div>
+        <div>
+          <strong>后端 API：</strong>
+          <code class="ml-1 break-all">{{ desktopConnectInfo.serverUrl }}</code>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-medium">
+          方式一：直接唤起本机已安装的 GVA Harness 桌面端（推荐）
+        </div>
+        <el-button
+          type="primary"
+          class="w-full"
+          @click="launchHarnessDesktop"
+        >
+          {{ launchButtonText }}
+        </el-button>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-dashed border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+          <span>尚未安装 GVA Harness 桌面端？</span>
+          <a
+            :href="HARNESS_DOWNLOAD_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+          >
+            前往官网下载 →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-medium">
+          方式二：复制连接码发给团队成员（粘贴到客户端「后台网址或连接码」框即自动完成配置）
+        </div>
+        <el-input
+          :model-value="desktopConnectCode"
+          type="textarea"
+          :rows="3"
+          readonly
+        />
+        <div class="flex justify-end gap-2">
+          <el-button
+            class="!ml-0"
+            @click="copyDesktopValue(desktopConnectInfo.serverUrl, '后端 API 地址')"
+          >
+            仅复制 API 地址
+          </el-button>
+          <el-button
+            type="primary"
+            plain
+            class="!ml-0"
+            @click="copyDesktopValue(desktopConnectCode, '一键连接码')"
+          >
+            复制连接码
+          </el-button>
+        </div>
+      </div>
+    </div>
+  </el-dialog>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '@/pinia/modules/user'
+
+defineOptions({
+  name: 'HarnessConnectDialog'
+})
+
+const HARNESS_DOWNLOAD_URL = 'https://gin-vue-admin.com/gva-harness.html'
+const LAUNCH_FALLBACK_DELAY_MS = 1800
+
+const visible = defineModel({
+  type: Boolean,
+  default: false
+})
+
+const props = defineProps({
+  username: {
+    type: String,
+    default: ''
+  },
+  mode: {
+    type: String,
+    default: 'connect',
+    validator: (value) => ['connect', 'login'].includes(value)
+  }
+})
+
+const userStore = useUserStore()
+let fallbackTimer = null
+let cleanupListeners = null
+
+const dialogTitle = computed(() =>
+  props.mode === 'login'
+    ? '使用 GVA Harness 桌面端登录'
+    : '一键连接 GVA Harness 桌面端'
+)
+
+const launchButtonText = computed(() =>
+  props.mode === 'login'
+    ? '打开 GVA Harness 桌面端并登录当前站点'
+    : '一键打开 GVA Harness 并自动填好连接信息'
+)
+
+const desktopConnectInfo = computed(() => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const rawBaseApi = String(import.meta.env.VITE_BASE_API || '/api').trim()
+  let serverUrl = rawBaseApi
+  if (!/^https?:\/\//i.test(rawBaseApi)) {
+    const cleanPath = rawBaseApi.startsWith('/') ? rawBaseApi : `/${rawBaseApi}`
+    serverUrl = `${origin}${cleanPath}`.replace(/\/+$/, '')
+  } else {
+    serverUrl = rawBaseApi.replace(/\/+$/, '')
+  }
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : ''
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1'
+  return {
+    name: isLocal ? '本机开发环境' : hostname || 'GVA 后台',
+    envTag: isLocal ? 'dev' : 'prod',
+    serverUrl,
+    adminWebUrl: origin,
+    username: String(props.username || userStore.userInfo?.userName || '').trim()
+  }
+})
+
+const encodeBase64Url = (obj) => {
+  const json = JSON.stringify(obj)
+  const bytes = new TextEncoder().encode(json)
+  let bin = ''
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b)
+  })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
+const desktopConnectCode = computed(() => {
+  return `GVA-CONNECT:${encodeBase64Url(desktopConnectInfo.value)}`
+})
+
+const desktopDeepLinkUrl = computed(() => {
+  return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(desktopConnectInfo.value))}`
+})
+
+const clearFallbackMonitor = () => {
+  if (fallbackTimer) {
+    window.clearTimeout(fallbackTimer)
+    fallbackTimer = null
+  }
+  if (cleanupListeners) {
+    cleanupListeners()
+    cleanupListeners = null
+  }
+}
+
+const openDownloadPage = () => {
+  window.open(HARNESS_DOWNLOAD_URL, '_blank', 'noopener,noreferrer')
+}
+
+const launchHarnessDesktop = () => {
+  clearFallbackMonitor()
+
+  let appOpened = false
+  const markOpened = () => {
+    appOpened = true
+    clearFallbackMonitor()
+  }
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      markOpened()
+    }
+  }
+
+  window.addEventListener('blur', markOpened, { once: true })
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  cleanupListeners = () => {
+    window.removeEventListener('blur', markOpened)
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }
+
+  window.location.href = desktopDeepLinkUrl.value
+
+  fallbackTimer = window.setTimeout(async () => {
+    clearFallbackMonitor()
+    if (appOpened || document.hidden) {
+      return
+    }
+    try {
+      await ElMessageBox.confirm(
+        '未检测到本机已安装 GVA Harness 桌面端。是否前往官网下载并安装？',
+        '未检测到 GVA Harness 桌面端',
+        {
+          confirmButtonText: '前往下载',
+          cancelButtonText: '留在当前页',
+          type: 'info'
+        }
+      )
+      openDownloadPage()
+    } catch {
+      // 用户选择留在当前页
+    }
+  }, LAUNCH_FALLBACK_DELAY_MS)
+}
+
+const copyDesktopValue = async (val, label) => {
+  try {
+    await navigator.clipboard.writeText(val)
+    ElMessage.success(`已复制${label}`)
+  } catch {
+    ElMessage.warning('浏览器限制了自动复制，请手动全选复制')
+  }
+}
+
+onBeforeUnmount(() => {
+  clearFallbackMonitor()
+})
+</script>

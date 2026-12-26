@@ -114,7 +114,8 @@ func canUseStaticDevTools(snap *callerCapabilitySnapshot) bool {
 	if snap == nil {
 		return false
 	}
-	return global.GVA_CONFIG.MCP.AllowsStaticDevTools() && snap.Catalog.User.IsAdmin
+	policy := resolveActiveStaticPolicy(snap)
+	return EffectiveExposeDevTools(&policy) && snap.Catalog.User.IsAdmin
 }
 
 func canUsePrompts(ctx context.Context) bool {
@@ -156,7 +157,6 @@ func mcpToolFilter(ctx context.Context, tools []mcp.Tool) []mcp.Tool {
 		return []mcp.Tool{}
 	}
 	mode := global.GVA_CONFIG.MCP.EffectiveExposeModeForEnv()
-	allowDev := canUseStaticDevTools(snap)
 
 	filtered := make([]mcp.Tool, 0, len(tools))
 	for _, tool := range tools {
@@ -166,7 +166,7 @@ func mcpToolFilter(ctx context.Context, tools []mcp.Tool) []mcp.Tool {
 				filtered = append(filtered, tool)
 			}
 		case isStaticTool(tool.Name):
-			if allowDev {
+			if EvaluateStaticToolForCaller(snap, tool.Name).Allowed {
 				filtered = append(filtered, tool)
 			}
 		default:
@@ -202,11 +202,9 @@ func mcpToolAuthzMiddleware(next mcpServer.ToolHandlerFunc) mcpServer.ToolHandle
 			}
 			return next(ctx, request)
 		case isStaticTool(name):
-			if !config.IsExplicitDevOrTestEnv() {
-				return newStructuredToolError(errCodePermissionDenied, "当前为非 dev/test 运行环境，已强制禁用原生开发 MCP 工具，请通过服务发现模式调用业务能力: "+name, 0, 0, token), nil
-			}
-			if !canUseStaticDevTools(snap) {
-				return newStructuredToolError(errCodePermissionDenied, "当前用户无权调用内置开发工具: "+name, 0, 0, token), nil
+			decision := EvaluateStaticToolForCaller(snap, name)
+			if !decision.Allowed {
+				return newStructuredToolError(errCodePermissionDenied, decision.Reason+": "+name, 0, 0, token), nil
 			}
 			return next(ctx, request)
 		default:

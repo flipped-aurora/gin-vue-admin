@@ -9,6 +9,7 @@
               size="small"
               type="primary"
               plain
+              class="!ml-0"
               @click="desktopConnectVisible = true"
             >
               连接桌面端
@@ -16,6 +17,7 @@
             <el-button
               size="small"
               type="primary"
+              class="!ml-0"
               :loading="actionLoading.start"
               :disabled="disableStart"
               @click="handleStartMcp"
@@ -24,6 +26,7 @@
             </el-button>
             <el-button
               size="small"
+              class="!ml-0"
               :loading="actionLoading.stop"
               :disabled="disableStop"
               @click="handleStopMcp"
@@ -32,6 +35,7 @@
             </el-button>
             <el-button
               size="small"
+              class="!ml-0"
               :icon="RefreshRight"
               :loading="statusLoading"
               @click="refreshMcpOverview"
@@ -39,7 +43,12 @@
               刷新
             </el-button>
             <el-tooltip content="复制配置" placement="top">
-              <el-button :icon="DocumentCopy" circle @click="copyMcpConfig" />
+              <el-button
+                class="!ml-0"
+                :icon="DocumentCopy"
+                circle
+                @click="copyMcpConfig"
+              />
             </el-tooltip>
           </div>
         </div>
@@ -82,6 +91,186 @@
       <pre
         class="font-mono whitespace-pre-wrap break-words rounded bg-gray-100 p-2.5 text-gray-700 dark:bg-slate-800 dark:text-slate-300"
       >{{ mcpServerConfig }}</pre>
+    </el-card>
+
+    <el-card
+      v-if="staticToolsLoaded"
+      class="mb-4"
+    >
+      <template #header>
+        <div class="flex flex-wrap items-center justify-between gap-2 font-bold">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>静态工具管控（按环境 / 角色 / 运行时开关）</span>
+            <el-tag
+              size="small"
+              :type="staticToolsOverview.productionLocked ? 'warning' : 'success'"
+            >
+              {{
+                staticToolsOverview.productionLocked
+                  ? '非 dev/test 环境（请注意生产风险）'
+                  : `开发测试环境（${staticToolsOverview.env || 'dev'}）`
+              }}
+            </el-tag>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-normal">
+            <div class="flex items-center gap-2">
+              <span>开发向静态工具</span>
+              <el-switch
+                :model-value="staticToolsOverview.exposeDevToolsEffective"
+                :disabled="staticPolicySaving"
+                @change="handleToggleExposeDevTools"
+              />
+            </div>
+            <el-button
+              size="small"
+              class="!ml-0"
+              :loading="staticPolicySaving"
+              @click="handleResetStaticPolicy"
+            >
+              恢复配置默认
+            </el-button>
+          </div>
+        </div>
+      </template>
+
+      <el-alert
+        v-if="staticToolsOverview.productionLocked"
+        type="warning"
+        :closable="false"
+        show-icon
+        class="mb-3"
+        title="当前未显式声明为 dev/test 运行环境（未设置 GVA_ENV 或处于生产模式）。开发向静态工具默认关闭，如确需开放，请确认仅在开发调试或受控内网中使用。"
+      />
+
+      <div class="mb-3 text-xs text-gray-500">
+        开发向（dev）静态工具默认关闭，业务向（business）静态工具可按角色与运行时开关灵活控制；下方所有开关均支持按需实时切换，无需重启 MCP 服务。
+      </div>
+
+      <el-table
+        :data="staticToolsOverview.tools"
+        size="small"
+        border
+        max-height="320"
+      >
+        <el-table-column
+          label="工具名"
+          prop="name"
+          min-width="180"
+        >
+          <template #default="{ row }">
+            <span class="font-mono text-xs">{{ row.name }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="分类"
+          width="110"
+        >
+          <template #default="{ row }">
+            <el-tag
+              size="small"
+              :type="row.category === 'business' ? 'success' : 'warning'"
+            >
+              {{ row.category === 'business' ? '业务向' : '开发向' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="风险"
+          width="100"
+        >
+          <template #default="{ row }">
+            <el-tag
+              v-if="row.destructive"
+              size="small"
+              type="danger"
+            >
+              破坏性
+            </el-tag>
+            <el-tag
+              v-else-if="row.readOnly"
+              size="small"
+              type="success"
+            >
+              只读
+            </el-tag>
+            <el-tag
+              v-else
+              size="small"
+              type="warning"
+            >
+              写操作
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="允许角色 ID"
+          min-width="170"
+        >
+          <template #default="{ row }">
+            <div class="flex flex-wrap items-center gap-1">
+              <template v-if="row.effectiveAuthorityIds && row.effectiveAuthorityIds.length">
+                <el-tag
+                  v-for="roleId in row.effectiveAuthorityIds"
+                  :key="roleId"
+                  size="small"
+                  type="info"
+                >
+                  {{ roleId }}
+                </el-tag>
+              </template>
+              <span
+                v-else
+                class="text-xs text-gray-400"
+              >
+                所有登录用户
+              </span>
+              <el-button
+                link
+                type="primary"
+                size="small"
+                :disabled="staticPolicySaving"
+                @click="handleEditToolRoles(row)"
+              >
+                调整
+              </el-button>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="当前状态"
+          min-width="220"
+        >
+          <template #default="{ row }">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <el-tag
+                size="small"
+                :type="row.effectiveEnabled ? 'success' : 'info'"
+              >
+                {{ row.effectiveEnabled ? '已启用' : '已禁用' }}
+              </el-tag>
+              <span
+                v-if="!row.effectiveEnabled && row.disabledReason"
+                class="text-xs text-gray-500"
+              >
+                {{ row.disabledReason }}
+              </span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column
+          label="运行时开关"
+          width="110"
+          align="center"
+        >
+          <template #default="{ row }">
+            <el-switch
+              :model-value="row.effectiveEnabled"
+              :disabled="isStaticToolSwitchDisabled(row)"
+              @change="(val) => handleToggleStaticTool(row, val)"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
     </el-card>
 
     <el-empty
@@ -291,68 +480,13 @@
       </template>
     </el-dialog>
 
-    <!-- 一键连接 GVA Harness 桌面端弹窗（自动带上当前真实 API 入口与网页地址，零配置接入） -->
-    <el-dialog
-      v-model="desktopConnectVisible"
-      title="一键连接 GVA Harness 桌面端"
-      width="560px"
-      destroy-on-close
-    >
-      <div class="space-y-4">
-        <div class="rounded border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 space-y-1">
-          <div>已自动识别当前部署环境的真实路由，无需记忆或手填 <code>/api</code>、<code>/mcp</code> 等反代路径：</div>
-          <div>
-            <strong>后台网页：</strong><code class="ml-1">{{ desktopConnectInfo.adminWebUrl }}</code>
-          </div>
-          <div>
-            <strong>后端 API：</strong><code class="ml-1">{{ desktopConnectInfo.serverUrl }}</code>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs font-medium">
-            方式一：直接唤起本机已安装的 GVA Harness（推荐）
-          </div>
-          <el-button
-            type="primary"
-            class="w-full"
-            @click="launchHarnessDesktop"
-          >
-            一键打开 GVA Harness 并自动填好连接信息
-          </el-button>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs font-medium">
-            方式二：复制连接码发给团队成员（粘贴到客户端「后台网址或连接码」框即自动完成配置）
-          </div>
-          <el-input
-            :model-value="desktopConnectCode"
-            type="textarea"
-            :rows="3"
-            readonly
-          />
-          <div class="flex justify-end gap-2">
-            <el-button @click="copyDesktopValue(desktopConnectInfo.serverUrl, '后端 API 地址')">
-              仅复制 API 地址
-            </el-button>
-            <el-button
-              type="primary"
-              plain
-              @click="copyDesktopValue(desktopConnectCode, '一键连接码')"
-            >
-              复制连接码
-            </el-button>
-          </div>
-        </div>
-      </div>
-    </el-dialog>
+    <HarnessConnectDialog v-model="desktopConnectVisible" />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   DocumentCopy,
   RefreshRight,
@@ -361,73 +495,21 @@ import {
 import {
   mcpList,
   mcpStart,
+  mcpStaticTools,
+  mcpStaticToolsPolicy,
   mcpStatus,
   mcpStop,
   mcpTest
 } from '@/api/autoCode'
 import { useUserStore } from '@/pinia/modules/user'
+import HarnessConnectDialog from '@/components/harnessConnect/index.vue'
 
 defineOptions({
   name: 'MCPTest'
 })
 
 const userStore = useUserStore()
-
-// 一键连接 GVA Harness 桌面端（自动读取当前浏览器的 origin 与 VITE_BASE_API）
 const desktopConnectVisible = ref(false)
-
-const desktopConnectInfo = computed(() => {
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const rawBaseApi = String(import.meta.env.VITE_BASE_API || '/api').trim()
-  let serverUrl = rawBaseApi
-  if (!/^https?:\/\//i.test(rawBaseApi)) {
-    const cleanPath = rawBaseApi.startsWith('/') ? rawBaseApi : `/${rawBaseApi}`
-    serverUrl = `${origin}${cleanPath}`.replace(/\/+$/, '')
-  } else {
-    serverUrl = rawBaseApi.replace(/\/+$/, '')
-  }
-  const hostname = typeof window !== 'undefined' ? window.location.hostname : ''
-  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1'
-  return {
-    name: isLocal ? '本机开发环境' : hostname || 'GVA 后台',
-    envTag: isLocal ? 'dev' : 'prod',
-    serverUrl,
-    adminWebUrl: origin,
-    username: userStore.userInfo?.userName || ''
-  }
-})
-
-const encodeBase64Url = (obj) => {
-  const json = JSON.stringify(obj)
-  const bytes = new TextEncoder().encode(json)
-  let bin = ''
-  bytes.forEach((b) => {
-    bin += String.fromCharCode(b)
-  })
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
-}
-
-const desktopConnectCode = computed(() => {
-  return `GVA-CONNECT:${encodeBase64Url(desktopConnectInfo.value)}`
-})
-
-const desktopDeepLinkUrl = computed(() => {
-  return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(desktopConnectInfo.value))}`
-})
-
-const launchHarnessDesktop = () => {
-  window.location.href = desktopDeepLinkUrl.value
-  ElMessage.success('已尝试唤起 GVA Harness；若未自动弹出，请点击下方「复制连接码」粘贴到客户端')
-}
-
-const copyDesktopValue = async (val, label) => {
-  try {
-    await navigator.clipboard.writeText(val)
-    ElMessage.success(`已复制${label}`)
-  } catch {
-    ElMessage.warning('浏览器限制了自动复制，请手动全选复制')
-  }
-}
 
 const emptyStatus = () => ({
   state: 'stopped',
@@ -456,6 +538,19 @@ const defaultServerConfig = {
 }
 
 const mcpTools = ref([])
+const staticToolsLoaded = ref(false)
+const staticPolicySaving = ref(false)
+const staticToolsOverview = ref({
+  env: '',
+  productionLocked: true,
+  exposeDevToolsConfig: false,
+  exposeDevToolsEffective: false,
+  devAuthorityIds: [888],
+  configEnabledTools: [],
+  configDisabledTools: [],
+  policy: {},
+  tools: []
+})
 const testDialogVisible = ref(false)
 const currentTestingTool = ref(null)
 const testParamsForm = reactive({})
@@ -567,6 +662,159 @@ const fetchMcpTools = async ({ silent = false } = {}) => {
   }
 }
 
+const applyStaticToolsOverview = (data) => {
+  if (!data) {
+    return
+  }
+  staticToolsOverview.value = {
+    env: data.env || '',
+    productionLocked: Boolean(data.productionLocked),
+    exposeDevToolsConfig: Boolean(data.exposeDevToolsConfig),
+    exposeDevToolsEffective: Boolean(data.exposeDevToolsEffective),
+    devAuthorityIds: data.devAuthorityIds || [],
+    configEnabledTools: data.configEnabledTools || [],
+    configDisabledTools: data.configDisabledTools || [],
+    policy: data.policy || {},
+    tools: data.tools || []
+  }
+  staticToolsLoaded.value = true
+}
+
+const fetchStaticToolsOverview = async () => {
+  try {
+    const res = await mcpStaticTools()
+    if (res.code === 0 && res.data) {
+      applyStaticToolsOverview(res.data)
+    }
+  } catch {
+    staticToolsLoaded.value = false
+  }
+}
+
+const cloneCurrentPolicy = () => {
+  const current = staticToolsOverview.value.policy || {}
+  return {
+    exposeDevTools: current.exposeDevTools,
+    enabledTools: [...(current.enabledTools || [])],
+    disabledTools: [...(current.disabledTools || [])],
+    toolOverrides: { ...(current.toolOverrides || {}) },
+    toolRoles: Object.fromEntries(
+      Object.entries(current.toolRoles || {}).map(([k, v]) => [k, [...(v || [])]])
+    )
+  }
+}
+
+const submitStaticToolsPolicy = async (nextPolicy, successMsg = '静态工具策略已实时生效') => {
+  staticPolicySaving.value = true
+  try {
+    const res = await mcpStaticToolsPolicy(nextPolicy)
+    if (res.code !== 0) {
+      ElMessage.error(res.msg || '更新静态工具策略失败')
+      return
+    }
+    applyStaticToolsOverview(res.data)
+    ElMessage.success(successMsg)
+    if (serviceReachable.value) {
+      await fetchMcpTools({ silent: true })
+    }
+  } finally {
+    staticPolicySaving.value = false
+  }
+}
+
+const isStaticToolSwitchDisabled = () => {
+  return staticPolicySaving.value
+}
+
+const handleToggleExposeDevTools = async (enabled) => {
+  const nextEnabled = Boolean(enabled)
+  if (nextEnabled && staticToolsOverview.value.productionLocked) {
+    try {
+      await ElMessageBox.confirm(
+        '当前未显式声明为 dev/test 运行环境（可能是生产环境）。开启开发向静态工具将向授权角色暴露代码生成及 API/菜单/角色变更等高危能力，确认要开启吗？',
+        '风险提示',
+        {
+          confirmButtonText: '确认开启',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      )
+    } catch {
+      return
+    }
+  }
+  const nextPolicy = cloneCurrentPolicy()
+  nextPolicy.exposeDevTools = nextEnabled
+  await submitStaticToolsPolicy(
+    nextPolicy,
+    nextEnabled ? '已实时开启开发向静态工具' : '已实时关闭开发向静态工具'
+  )
+}
+
+const handleToggleStaticTool = async (row, enabled) => {
+  const nextEnabled = Boolean(enabled)
+  const nextPolicy = cloneCurrentPolicy()
+
+  if (nextEnabled && row.category === 'dev' && !staticToolsOverview.value.exposeDevToolsEffective) {
+    const warnPrefix = staticToolsOverview.value.productionLocked
+      ? '当前未显式声明为 dev/test 环境，且「开发向静态工具」总开关未开启。'
+      : '当前「开发向静态工具」总开关未开启。'
+    try {
+      await ElMessageBox.confirm(
+        `${warnPrefix}启用 ${row.name} 需要同时开启「开发向静态工具」总开关，是否一并开启？`,
+        '确认开启开发向静态工具',
+        {
+          confirmButtonText: '一并开启',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      )
+    } catch {
+      return
+    }
+    nextPolicy.exposeDevTools = true
+  }
+
+  nextPolicy.toolOverrides[row.name] = nextEnabled
+  await submitStaticToolsPolicy(
+    nextPolicy,
+    `${row.name} 已实时${nextEnabled ? '启用' : '禁用'}`
+  )
+}
+
+const handleEditToolRoles = async (row) => {
+  const currentRoles = (staticToolsOverview.value.policy?.toolRoles?.[row.name] || row.effectiveAuthorityIds || []).join(',')
+  try {
+    const { value } = await ElMessageBox.prompt(
+      '请输入允许调用该静态工具的角色 ID（多个用英文逗号分隔，留空恢复默认策略）',
+      `配置角色白名单 - ${row.name}`,
+      {
+        confirmButtonText: '保存',
+        cancelButtonText: '取消',
+        inputValue: currentRoles,
+        inputPlaceholder: '例如：888,9528'
+      }
+    )
+    const parsed = String(value || '')
+      .split(',')
+      .map((item) => Number(item.trim()))
+      .filter((num) => Number.isInteger(num) && num > 0)
+    const nextPolicy = cloneCurrentPolicy()
+    if (parsed.length > 0) {
+      nextPolicy.toolRoles[row.name] = Array.from(new Set(parsed))
+    } else {
+      delete nextPolicy.toolRoles[row.name]
+    }
+    await submitStaticToolsPolicy(nextPolicy, `${row.name} 角色策略已实时更新`)
+  } catch {
+    // 用户取消
+  }
+}
+
+const handleResetStaticPolicy = async () => {
+  await submitStaticToolsPolicy({}, '已清除运行时覆盖并恢复配置文件默认策略')
+}
+
 const refreshMcpOverview = async ({ silent = false, loadTools = true } = {}) => {
   statusLoading.value = true
   try {
@@ -584,6 +832,7 @@ const refreshMcpOverview = async ({ silent = false, loadTools = true } = {}) => 
     } else if (!mcpServiceStatus.value.reachable) {
       mcpTools.value = []
     }
+    await fetchStaticToolsOverview()
   } finally {
     statusLoading.value = false
   }

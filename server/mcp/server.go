@@ -23,9 +23,7 @@ func NewMCPServer() *mcpServer.MCPServer {
 	)
 
 	global.GVA_MCP_SERVER = s
-	if cfg.AllowsStaticDevTools() {
-		RegisterAllTools(s)
-	}
+	RegisterEligibleStaticTools(s)
 
 	mode := cfg.EffectiveExposeModeForEnv()
 	if mode == config.MCPExposeModeProgressive || mode == config.MCPExposeModeBoth {
@@ -66,7 +64,7 @@ func NewStreamableHTTPServer() *mcpServer.StreamableHTTPServer {
 			"edition":          "community",
 			"env":              config.EffectiveEnv(),
 			"productionLocked": !config.IsExplicitDevOrTestEnv(),
-			"devToolsAllowed":  cfg.AllowsStaticDevTools(),
+			"devToolsAllowed":  EffectiveExposeDevTools(nil),
 			"exposeMode":       cfg.EffectiveExposeModeForEnv(),
 			"stateless":        cfg.EffectiveStateless(),
 		})

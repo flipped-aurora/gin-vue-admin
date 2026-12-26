@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	sysModel "github.com/flipped-aurora/gin-vue-admin/server/model/system"
 	systemRes "github.com/flipped-aurora/gin-vue-admin/server/model/system/response"
@@ -306,6 +307,12 @@ func (s *McpCatalogService) GetCallerCapabilities(ctx context.Context, caller Mc
 	catalogVersion := shortSha256Hex(strings.Join(digestParts, "\n"))
 	permissionVersion := mcpCasbinPolicyDigestFunc(caller.AuthorityID)
 
+	var staticPolicyPtr *config.MCPStaticToolPolicy
+	if policy, policyErr := (&McpStaticToolPolicyService{}).LoadPolicy(ctx); policyErr == nil {
+		normalized := policy.Normalize()
+		staticPolicyPtr = &normalized
+	}
+
 	return systemRes.CallerCapabilityCatalog{
 		CatalogVersion:    catalogVersion,
 		PermissionVersion: permissionVersion,
@@ -331,7 +338,8 @@ func (s *McpCatalogService) GetCallerCapabilities(ctx context.Context, caller Mc
 			Transport:  "streamable-http",
 			AuthHeader: global.GVA_CONFIG.MCP.EffectiveAuthHeader(),
 		},
-		Modules:  modules,
-		Commands: commands,
+		StaticToolPolicy: staticPolicyPtr,
+		Modules:          modules,
+		Commands:         commands,
 	}, nil
 }

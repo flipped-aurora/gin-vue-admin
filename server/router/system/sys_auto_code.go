@@ -25,6 +25,8 @@ func (s *AutoCodeRouter) InitAutoCodeRouter(Router *gin.RouterGroup, RouterPubli
 		autoCodeRouter.POST("mcpList", autoCodeTemplateApi.MCPList)
 		autoCodeRouter.POST("mcpRoutes", autoCodeTemplateApi.MCPRoutes)
 		autoCodeRouter.POST("mcpTest", autoCodeTemplateApi.MCPTest)
+		autoCodeRouter.POST("mcpStaticTools", autoCodeTemplateApi.MCPStaticTools)
+		autoCodeRouter.POST("mcpStaticToolsPolicy", autoCodeTemplateApi.UpdateMCPStaticToolsPolicy)
 	}
 	{
 		autoCodeRouter.POST("getPackage", autoCodePackageApi.All)

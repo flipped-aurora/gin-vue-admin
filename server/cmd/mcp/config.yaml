@@ -13,6 +13,8 @@ mcp:
   expose_dev_tools: false
   dev_authority_ids:
     - 888
+  enabled_tools: []
+  disabled_tools: []
   capability_cache_ttl: 30
   stateless: true
 

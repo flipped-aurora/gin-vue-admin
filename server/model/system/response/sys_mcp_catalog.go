@@ -1,5 +1,7 @@
 package response
 
+import "github.com/flipped-aurora/gin-vue-admin/server/config"
+
 type McpManifestParameter struct {
 	Name        string         `json:"name"`
 	Flag        string         `json:"flag"`
@@ -73,13 +75,14 @@ type CallerCapabilityCommand struct {
 }
 
 type CallerCapabilityCatalog struct {
-	CatalogVersion    string                     `json:"catalogVersion"`
-	PermissionVersion string                     `json:"permissionVersion"`
-	Edition           string                     `json:"edition,omitempty"`
-	ServerVersion     string                     `json:"serverVersion,omitempty"`
-	Features          *CallerCapabilityFeatures  `json:"features,omitempty"`
-	User              CallerCapabilityUser       `json:"user"`
-	Connection        CallerCapabilityConnection `json:"connection"`
-	Modules           []CallerCapabilityModule   `json:"modules"`
-	Commands          []CallerCapabilityCommand  `json:"commands"`
+	CatalogVersion    string                      `json:"catalogVersion"`
+	PermissionVersion string                      `json:"permissionVersion"`
+	Edition           string                      `json:"edition,omitempty"`
+	ServerVersion     string                      `json:"serverVersion,omitempty"`
+	Features          *CallerCapabilityFeatures   `json:"features,omitempty"`
+	User              CallerCapabilityUser        `json:"user"`
+	Connection        CallerCapabilityConnection  `json:"connection"`
+	StaticToolPolicy  *config.MCPStaticToolPolicy `json:"staticToolPolicy,omitempty"`
+	Modules           []CallerCapabilityModule    `json:"modules"`
+	Commands          []CallerCapabilityCommand   `json:"commands"`
 }

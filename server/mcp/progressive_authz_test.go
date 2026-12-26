@@ -29,13 +29,13 @@ func TestProgressiveMetaToolsAndAuthz(t *testing.T) {
 		Path:               "/mcp",
 		AuthHeader:         "x-token",
 		ExposeMode:         config.MCPExposeModeBoth,
-		ExposeDevTools:     true,
+		ExposeDevTools:     false,
 		CapabilityCacheTTL: &ttl,
 		Stateless:          &stateless,
 	}
 
 	if global.GVA_CONFIG.MCP.AllowsStaticDevTools() {
-		t.Fatalf("expected static dev tools to be locked off in prod env")
+		t.Fatalf("expected static dev tools to default to off when expose_dev_tools=false")
 	}
 	if mode := global.GVA_CONFIG.MCP.EffectiveExposeModeForEnv(); mode != config.MCPExposeModeProgressive {
 		t.Fatalf("expected progressive mode in prod env, got %q", mode)

@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	mcpTool "github.com/flipped-aurora/gin-vue-admin/server/mcp"
 	"github.com/flipped-aurora/gin-vue-admin/server/mcp/client"
@@ -223,6 +224,45 @@ func (a *AutoCodeTemplateApi) MCPTest(c *gin.Context) {
 	}
 
 	response.OkWithData(result.Content, c)
+}
+
+// MCPStaticTools
+// @Tags      AutoCode
+// @Summary   获取MCP静态工具分类、角色与运行时策略总览
+// @Security  ApiKeyAuth
+// @Produce   application/json
+// @Success   200  {object}  response.Response{data=mcpTool.StaticToolsOverview,msg=string}  "静态工具治理总览"
+// @Router    /autoCode/mcpStaticTools [post]
+func (a *AutoCodeTemplateApi) MCPStaticTools(c *gin.Context) {
+	overview, err := mcpStaticToolPolicySvc.GetStaticToolsOverview(c.Request.Context())
+	if err != nil {
+		response.FailWithMessage("获取静态工具策略失败:"+err.Error(), c)
+		return
+	}
+	response.OkWithDetailed(overview, "获取成功", c)
+}
+
+// UpdateMCPStaticToolsPolicy
+// @Tags      AutoCode
+// @Summary   动态更新MCP静态工具运行时启用开关与角色策略（无需重启MCP服务）
+// @Security  ApiKeyAuth
+// @accept    application/json
+// @Produce   application/json
+// @Param     data  body      config.MCPStaticToolPolicy                                    true  "静态工具运行时策略"
+// @Success   200   {object}  response.Response{data=mcpTool.StaticToolsOverview,msg=string}  "更新后的静态工具治理总览"
+// @Router    /autoCode/mcpStaticToolsPolicy [post]
+func (a *AutoCodeTemplateApi) UpdateMCPStaticToolsPolicy(c *gin.Context) {
+	var policy config.MCPStaticToolPolicy
+	if err := c.ShouldBindJSON(&policy); err != nil {
+		response.FailWithMessage("参数解析失败:"+err.Error(), c)
+		return
+	}
+	overview, err := mcpStaticToolPolicySvc.UpdateStaticToolsPolicy(c.Request.Context(), policy)
+	if err != nil {
+		response.FailWithMessage("更新静态工具策略失败:"+err.Error(), c)
+		return
+	}
+	response.OkWithDetailed(overview, "静态工具策略已更新并实时生效", c)
 }
 
 func incomingMCPHeaders(c *gin.Context) map[string]string {

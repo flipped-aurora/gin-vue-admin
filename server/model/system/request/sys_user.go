@@ -20,10 +20,11 @@ type Register struct {
 
 // Login User login structure
 type Login struct {
-	Username  string `json:"username"`  // 用户名
-	Password  string `json:"password"`  // 密码
-	Captcha   string `json:"captcha"`   // 验证码
-	CaptchaId string `json:"captchaId"` // 验证码ID
+	Username   string `json:"username"`   // 用户名
+	Password   string `json:"password"`   // 密码
+	Captcha    string `json:"captcha"`    // 验证码
+	CaptchaId  string `json:"captchaId"`  // 验证码ID
+	ClientType string `json:"clientType"` // 登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）
 }
 
 // ChangePasswordReq Modify password structure

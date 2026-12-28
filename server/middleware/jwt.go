@@ -61,9 +61,9 @@ func JWTAuth() gin.HandlerFunc {
 			c.Header("new-token", newToken)
 			c.Header("new-expires-at", strconv.FormatInt(newClaims.ExpiresAt.Unix(), 10))
 			utils.SetToken(c, newToken, int(dr.Seconds()))
-			if global.GVA_CONFIG.System.UseMultipoint {
-				// 记录新的活跃jwt
-				_ = utils.SetRedisJWT(newToken, newClaims.Username)
+			if global.GVA_CONFIG.System.UseMultipoint && global.GVA_REDIS != nil {
+				// 按登录端通道记录新的活跃jwt，避免续期覆盖其他通道的单点状态
+				_ = utils.SetRedisJWT(newToken, utils.RedisJWTKey(newClaims.Username, newClaims.ClientType))
 			}
 		}
 		c.Next()

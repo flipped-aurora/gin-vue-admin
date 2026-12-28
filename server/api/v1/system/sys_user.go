@@ -95,12 +95,19 @@ func (b *BaseApi) Login(c *gin.Context) {
 		})
 		return
 	}
-	b.TokenNext(c, *user)
+	clientType := utils.ResolveLoginClientType(c, l.ClientType)
+	b.tokenNextWithClient(c, *user, clientType)
 }
 
-// TokenNext 登录以后签发jwt
+// TokenNext 登录以后签发jwt（默认 web 通道）
 func (b *BaseApi) TokenNext(c *gin.Context, user system.SysUser) {
-	token, claims, err := utils.LoginToken(&user)
+	b.tokenNextWithClient(c, user, utils.LoginClientWeb)
+}
+
+// tokenNextWithClient 登录以后按终端通道签发 jwt；开启单点登录时仅与同通道会话互斥（web 与 harness 互不顶掉）。
+func (b *BaseApi) tokenNextWithClient(c *gin.Context, user system.SysUser, clientType string) {
+	clientType = utils.NormalizeLoginClientType(clientType)
+	token, claims, err := utils.LoginTokenWithClient(&user, clientType)
 	if err != nil {
 		global.GVA_LOG.Error("获取token失败!", zap.Error(err))
 		response.FailWithMessage("获取token失败", c)
@@ -108,11 +115,11 @@ func (b *BaseApi) TokenNext(c *gin.Context, user system.SysUser) {
 	}
 	// 记录登录成功日志
 	loginLogService.CreateLoginLog(system.SysLoginLog{
-		Username: user.Username,
-		Ip:       c.ClientIP(),
-		Agent:    c.Request.UserAgent(),
-		Status:   true,
-		UserID:   user.ID,
+		Username:     user.Username,
+		Ip:           c.ClientIP(),
+		Agent:        c.Request.UserAgent(),
+		Status:       true,
+		UserID:       user.ID,
 		ErrorMessage: "登录成功",
 	})
 	if !global.GVA_CONFIG.System.UseMultipoint {
@@ -125,8 +132,9 @@ func (b *BaseApi) TokenNext(c *gin.Context, user system.SysUser) {
 		return
 	}
 
-	if jwtStr, err := jwtService.GetRedisJWT(user.Username); err == redis.Nil {
-		if err := utils.SetRedisJWT(token, user.Username); err != nil {
+	redisKey := utils.RedisJWTKey(user.Username, clientType)
+	if jwtStr, err := jwtService.GetRedisJWT(redisKey); err == redis.Nil {
+		if err := utils.SetRedisJWT(token, redisKey); err != nil {
 			global.GVA_LOG.Error("设置登录状态失败!", zap.Error(err))
 			response.FailWithMessage("设置登录状态失败", c)
 			return
@@ -141,13 +149,15 @@ func (b *BaseApi) TokenNext(c *gin.Context, user system.SysUser) {
 		global.GVA_LOG.Error("设置登录状态失败!", zap.Error(err))
 		response.FailWithMessage("设置登录状态失败", c)
 	} else {
-		var blackJWT system.JwtBlacklist
-		blackJWT.Jwt = jwtStr
-		if err := jwtService.JsonInBlacklist(blackJWT); err != nil {
-			response.FailWithMessage("jwt作废失败", c)
-			return
+		if jwtStr != "" && jwtStr != token {
+			var blackJWT system.JwtBlacklist
+			blackJWT.Jwt = jwtStr
+			if err := jwtService.JsonInBlacklist(blackJWT); err != nil {
+				response.FailWithMessage("jwt作废失败", c)
+				return
+			}
 		}
-		if err := utils.SetRedisJWT(token, user.GetUsername()); err != nil {
+		if err := utils.SetRedisJWT(token, redisKey); err != nil {
 			response.FailWithMessage("设置登录状态失败", c)
 			return
 		}
@@ -299,6 +309,9 @@ func (b *BaseApi) SetUserAuthority(c *gin.Context) {
 	c.Header("new-token", token)
 	c.Header("new-expires-at", strconv.FormatInt(claims.ExpiresAt.Unix(), 10))
 	utils.SetToken(c, token, int(claims.ExpiresAt.Unix()-time.Now().Unix()))
+	if global.GVA_CONFIG.System.UseMultipoint && global.GVA_REDIS != nil {
+		_ = utils.SetRedisJWT(token, utils.RedisJWTKey(claims.Username, claims.ClientType))
+	}
 	response.OkWithMessage("修改成功", c)
 }
 

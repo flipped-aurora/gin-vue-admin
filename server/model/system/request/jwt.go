@@ -18,4 +18,5 @@ type BaseClaims struct {
 	Username    string
 	NickName    string
 	AuthorityId uint
+	ClientType  string `json:"clientType,omitempty"`
 }

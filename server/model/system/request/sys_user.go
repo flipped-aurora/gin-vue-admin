@@ -27,6 +27,12 @@ type Login struct {
 	ClientType string `json:"clientType"` // 登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）
 }
 
+// ExchangeSsoTicketReq 使用一次性登录票据换取后台登录态
+type ExchangeSsoTicketReq struct {
+	Ticket     string `json:"ticket" binding:"required"` // 一次性登录票据
+	ClientType string `json:"clientType"`                // 登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）
+}
+
 // ChangePasswordReq Modify password structure
 type ChangePasswordReq struct {
 	ID          uint   `json:"-"`           // 从 JWT 中提取 user id，避免越权

@@ -1,4 +1,4 @@
-import { login, getUserInfo } from '@/api/user'
+import { login, exchangeSsoTicket, getUserInfo } from '@/api/user'
 import { jsonInBlacklist } from '@/api/jwt'
 import router from '@/router/index'
 import { ElLoading, ElMessage } from 'element-plus'
@@ -59,6 +59,37 @@ export const useUserStore = defineStore('user', () => {
     }
     return res
   }
+  /* 写入登录态并初始化路由（密码登录与一次性免登票据复用） */
+  const completeLoginSession = async (data) => {
+    setUserInfo(data.user)
+    setToken(data.token)
+
+    // 初始化路由信息
+    const routerStore = useRouterStore()
+    await routerStore.SetAsyncRouter()
+    const asyncRouters = routerStore.asyncRouters
+
+    // 注册到路由表里
+    asyncRouters.forEach((asyncRouter) => {
+      router.addRoute(asyncRouter)
+    })
+
+    if (router.currentRoute.value.query.redirect) {
+      await router.replace(router.currentRoute.value.query.redirect)
+      return true
+    }
+
+    if (!router.hasRoute(userInfo.value.authority.defaultRouter)) {
+      ElMessage.error('不存在可以登陆的首页，请联系管理员进行配置')
+    } else {
+      await router.replace({ name: userInfo.value.authority.defaultRouter })
+    }
+
+    const isWindows = /windows/i.test(navigator.userAgent)
+    window.localStorage.setItem('osType', isWindows ? 'WIN' : 'MAC')
+    return true
+  }
+
   /* 登录*/
   const LoginIn = async (loginInfo) => {
     try {
@@ -72,41 +103,32 @@ export const useUserStore = defineStore('user', () => {
       if (res.code !== 0) {
         return false
       }
-      // 登陆成功，设置用户信息和权限相关信息
-      setUserInfo(res.data.user)
-      setToken(res.data.token)
-
-      // 初始化路由信息
-      const routerStore = useRouterStore()
-      await routerStore.SetAsyncRouter()
-      const asyncRouters = routerStore.asyncRouters
-
-      // 注册到路由表里
-      asyncRouters.forEach((asyncRouter) => {
-        router.addRoute(asyncRouter)
-      })
-
-      if(router.currentRoute.value.query.redirect) {
-        await router.replace(router.currentRoute.value.query.redirect)
-        return true
-      }
-
-      if (!router.hasRoute(userInfo.value.authority.defaultRouter)) {
-        ElMessage.error('不存在可以登陆的首页，请联系管理员进行配置')
-      } else {
-        await router.replace({ name: userInfo.value.authority.defaultRouter })
-      }
-
-      const isWindows = /windows/i.test(navigator.userAgent)
-      window.localStorage.setItem('osType', isWindows ? 'WIN' : 'MAC')
-
-      // 全部操作均结束，关闭loading并返回
-      return true
+      return await completeLoginSession(res.data)
     } catch (error) {
       console.error('LoginIn error:', error)
       return false
     } finally {
       loadingInstance.value?.close()
+    }
+  }
+
+  /* 通过桌面端签发的一次性票据一键免登 */
+  const LoginBySsoTicket = async (ticket) => {
+    try {
+      const res = await exchangeSsoTicket({ ticket })
+      if (res.code !== 0 || !res.data?.token) {
+        return {
+          ok: false,
+          msg: res.msg || '免登票据无效或已过期'
+        }
+      }
+      await completeLoginSession(res.data)
+      return { ok: true, msg: '' }
+    } catch (error) {
+      return {
+        ok: false,
+        msg: error?.message || '一键登录失败，请重试'
+      }
     }
   }
   /* 登出*/
@@ -142,6 +164,7 @@ export const useUserStore = defineStore('user', () => {
     ResetUserInfo,
     GetUserInfo,
     LoginIn,
+    LoginBySsoTicket,
     LoginOut,
     setToken,
     loadingInstance,

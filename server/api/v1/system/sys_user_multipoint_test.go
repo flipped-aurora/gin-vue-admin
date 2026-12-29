@@ -12,6 +12,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+	systemReq "github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
@@ -199,4 +200,82 @@ func TestMultipointRoleSwitchStaysInOwnChannel(t *testing.T) {
 	require.NotEmpty(t, newWebToken)
 	require.Equal(t, newWebToken, fakeRedis.value(user.Username))
 	require.Equal(t, harnessToken, fakeRedis.value("harness:"+user.Username))
+}
+
+func TestExchangeSsoTicketIssuesIndependentWebTokenForHarnessSource(t *testing.T) {
+	fakeRedis, user := setupMultipointTestEnv(t)
+	baseApi := &BaseApi{}
+
+	fakeRedis.Set(context.Background(), user.Username, "stale-web-token", time.Hour)
+	harnessToken := callTokenNextForTest(t, baseApi, user, utils.LoginClientHarness)
+
+	ticket, _, err := userService.CreateSsoTicket(user.UUID, harnessToken)
+	require.NoError(t, err)
+
+	r := gin.New()
+	r.POST("/base/exchangeSsoTicket", baseApi.ExchangeSsoTicket)
+	body, _ := json.Marshal(systemReq.ExchangeSsoTicketReq{Ticket: ticket})
+	req := httptest.NewRequest(http.MethodPost, "/base/exchangeSsoTicket", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	var resp struct {
+		Code int `json:"code"`
+		Data struct {
+			Token string `json:"token"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	require.Equal(t, 0, resp.Code)
+	require.NotEmpty(t, resp.Data.Token)
+	require.NotEqual(t, harnessToken, resp.Data.Token)
+	require.Equal(t, resp.Data.Token, fakeRedis.value(user.Username))
+	require.Equal(t, harnessToken, fakeRedis.value("harness:"+user.Username))
+	require.True(t, isTokenBlacklisted("stale-web-token"))
+	require.False(t, isTokenBlacklisted(harnessToken))
+}
+
+func TestExchangeSsoTicketIssuesIndependentHarnessTokenForWebSource(t *testing.T) {
+	fakeRedis, user := setupMultipointTestEnv(t)
+	baseApi := &BaseApi{}
+
+	fakeRedis.Set(context.Background(), "harness:"+user.Username, "stale-harness-token", time.Hour)
+	webToken := callTokenNextForTest(t, baseApi, user, utils.LoginClientWeb)
+
+	ticket, _, err := userService.CreateSsoTicket(user.UUID, webToken)
+	require.NoError(t, err)
+
+	r := gin.New()
+	r.POST("/base/exchangeSsoTicket", baseApi.ExchangeSsoTicket)
+	body, _ := json.Marshal(systemReq.ExchangeSsoTicketReq{
+		Ticket:     ticket,
+		ClientType: utils.LoginClientHarness,
+	})
+	req := httptest.NewRequest(http.MethodPost, "/base/exchangeSsoTicket", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Caller-Source", "harness-desktop")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	var resp struct {
+		Code int `json:"code"`
+		Data struct {
+			Token string `json:"token"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+	require.Equal(t, 0, resp.Code)
+	require.NotEmpty(t, resp.Data.Token)
+	require.NotEqual(t, webToken, resp.Data.Token)
+
+	claims, err := utils.NewJWT().ParseToken(resp.Data.Token)
+	require.NoError(t, err)
+	require.Equal(t, utils.LoginClientHarness, claims.ClientType)
+	require.Equal(t, webToken, fakeRedis.value(user.Username))
+	require.Equal(t, resp.Data.Token, fakeRedis.value("harness:"+user.Username))
+	require.True(t, isTokenBlacklisted("stale-harness-token"))
+	require.False(t, isTokenBlacklisted(webToken))
 }

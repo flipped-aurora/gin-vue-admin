@@ -17,15 +17,25 @@
           <strong>后端 API：</strong>
           <code class="ml-1 break-all">{{ desktopConnectInfo.serverUrl }}</code>
         </div>
+        <div v-if="isLoggedIn && currentAccountLabel">
+          <strong>当前账号：</strong>
+          <span class="ml-1">{{ currentAccountLabel }}</span>
+          <span class="ml-1.5 text-gray-500 dark:text-slate-400">（将签发 45 秒一次性免登票据，唤起后自动配置环境并登录）</span>
+        </div>
       </div>
 
       <div class="space-y-2">
         <div class="text-xs font-medium">
-          方式一：直接唤起本机已安装的 GVA Harness 桌面端（推荐）
+          {{
+            isLoggedIn
+              ? '方式一：直接唤起本机已安装的 GVA Harness 桌面端并自动登录（推荐）'
+              : '方式一：直接唤起本机已安装的 GVA Harness 桌面端（推荐）'
+          }}
         </div>
         <el-button
           type="primary"
           class="w-full"
+          :loading="launching"
           @click="launchHarnessDesktop"
         >
           {{ launchButtonText }}
@@ -45,7 +55,7 @@
 
       <div class="space-y-2">
         <div class="text-xs font-medium">
-          方式二：复制连接码发给团队成员（粘贴到客户端「后台网址或连接码」框即自动完成配置）
+          方式二：复制连接码发给团队成员（不含个人登录凭证，粘贴到客户端「后台地址或连接码」框即自动完成配置）
         </div>
         <el-input
           :model-value="desktopConnectCode"
@@ -75,8 +85,9 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { createSsoTicket } from '@/api/user'
 import { useUserStore } from '@/pinia/modules/user'
 
 defineOptions({
@@ -104,20 +115,43 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const launching = ref(false)
 let fallbackTimer = null
 let cleanupListeners = null
 
-const dialogTitle = computed(() =>
-  props.mode === 'login'
-    ? '使用 GVA Harness 桌面端登录'
-    : '一键连接 GVA Harness 桌面端'
-)
+const isLoggedIn = computed(() => {
+  return (
+    props.mode !== 'login' &&
+    Boolean(userStore.token) &&
+    Boolean(userStore.userInfo?.uuid || userStore.userInfo?.userName)
+  )
+})
 
-const launchButtonText = computed(() =>
-  props.mode === 'login'
-    ? '打开 GVA Harness 桌面端并登录当前站点'
+const currentAccountLabel = computed(() => {
+  const nick = String(userStore.userInfo?.nickName || '').trim()
+  const uname = String(userStore.userInfo?.userName || '').trim()
+  if (nick && uname && nick !== uname) {
+    return `${nick}（${uname}）`
+  }
+  return nick || uname
+})
+
+const dialogTitle = computed(() => {
+  return isLoggedIn.value
+    ? '一键登录 GVA Harness 桌面端'
+    : '一键打开 GVA Harness 桌面端'
+})
+
+const launchButtonText = computed(() => {
+  if (launching.value) {
+    return isLoggedIn.value
+      ? '正在签发一次性票据并唤起...'
+      : '正在唤起 GVA Harness...'
+  }
+  return isLoggedIn.value
+    ? '一键登录 GVA Harness（自动配置环境并登录）'
     : '一键打开 GVA Harness 并自动填好连接信息'
-)
+})
 
 const desktopConnectInfo = computed(() => {
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
@@ -150,12 +184,12 @@ const encodeBase64Url = (obj) => {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
 }
 
+const buildDeepLinkUrl = (payload) => {
+  return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(payload))}`
+}
+
 const desktopConnectCode = computed(() => {
   return `GVA-CONNECT:${encodeBase64Url(desktopConnectInfo.value)}`
-})
-
-const desktopDeepLinkUrl = computed(() => {
-  return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(desktopConnectInfo.value))}`
 })
 
 const clearFallbackMonitor = () => {
@@ -170,11 +204,36 @@ const clearFallbackMonitor = () => {
 }
 
 const openDownloadPage = () => {
-  window.open(HARNESS_DOWNLOAD_URL, '_blank', 'noopener,noreferrer')
+  const win = window.open(HARNESS_DOWNLOAD_URL, '_blank', 'noopener,noreferrer')
+  return Boolean(win)
 }
 
-const launchHarnessDesktop = () => {
+const launchHarnessDesktop = async () => {
+  if (launching.value) {
+    return
+  }
   clearFallbackMonitor()
+
+  const payload = {
+    ...desktopConnectInfo.value
+  }
+
+  if (isLoggedIn.value) {
+    launching.value = true
+    try {
+      const res = await createSsoTicket()
+      const ticket = String(res?.data?.ticket || '').trim()
+      if (res?.code === 0 && ticket) {
+        payload.ssoTicket = ticket
+      } else {
+        ElMessage.warning(res?.msg || '签发一次性免登票据失败，已改为仅带入连接信息打开')
+      }
+    } catch {
+      ElMessage.warning('签发一次性免登票据失败，已改为仅带入连接信息打开')
+    } finally {
+      launching.value = false
+    }
+  }
 
   let appOpened = false
   const markOpened = () => {
@@ -194,16 +253,21 @@ const launchHarnessDesktop = () => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
   }
 
-  window.location.href = desktopDeepLinkUrl.value
+  window.location.href = buildDeepLinkUrl(payload)
 
   fallbackTimer = window.setTimeout(async () => {
     clearFallbackMonitor()
     if (appOpened || document.hidden) {
       return
     }
+    const opened = openDownloadPage()
+    if (opened) {
+      ElMessage.info('未检测到本机已安装 GVA Harness 桌面端，已为您打开官网下载页')
+      return
+    }
     try {
       await ElMessageBox.confirm(
-        '未检测到本机已安装 GVA Harness 桌面端。是否前往官网下载并安装？',
+        '未检测到本机已安装 GVA Harness 桌面端。浏览器拦截了自动弹出窗口，请点击下方按钮前往官网下载并安装。',
         '未检测到 GVA Harness 桌面端',
         {
           confirmButtonText: '前往下载',

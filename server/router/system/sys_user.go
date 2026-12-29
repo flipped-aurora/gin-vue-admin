@@ -26,3 +26,9 @@ func (s *UserRouter) InitUserRouter(Router *gin.RouterGroup) {
 		userRouterWithoutRecord.GET("getUserInfo", baseApi.GetUserInfo)  // 获取自身信息
 	}
 }
+
+// InitUserSelfRouter 用户自助路由（仅需已登录 JWT，不要求 Casbin 单独授权）。
+func (s *UserRouter) InitUserSelfRouter(Router *gin.RouterGroup) {
+	userSelfRouter := Router.Group("user").Use(middleware.OperationRecord())
+	userSelfRouter.POST("createSsoTicket", baseApi.CreateSsoTicket) // 为当前登录用户签发一次性免登票据
+}

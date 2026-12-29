@@ -94,7 +94,7 @@
                   type="primary"
                   @click="desktopConnectVisible = true"
                 >
-                  使用 GVA Harness 桌面端登录 →
+                  一键打开 GVA Harness 桌面端 →
                 </el-button>
               </div>
             </el-form>

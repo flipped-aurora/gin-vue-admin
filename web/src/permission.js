@@ -169,6 +169,11 @@ router.beforeEach(async (to, from) => {
     return true
   }
 
+  // 携带一次性免登票据访问 /ssoLogin 时，强制放行以便切换为最新身份
+  if (to.name === 'SsoLogin') {
+    return true
+  }
+
   // 白名单路由处理
   if (WHITE_LIST.includes(to.name)) {
     if (token) {

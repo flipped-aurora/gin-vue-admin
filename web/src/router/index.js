@@ -16,6 +16,11 @@ const routes = [
     component: () => import('@/view/login/index.vue')
   },
   {
+    path: '/ssoLogin',
+    name: 'SsoLogin',
+    component: () => import('@/view/login/ssoLogin.vue')
+  },
+  {
     path: '/scanUpload',
     name: 'ScanUpload',
     meta: {

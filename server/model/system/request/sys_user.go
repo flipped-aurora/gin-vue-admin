@@ -27,6 +27,11 @@ type Login struct {
 	ClientType string `json:"clientType"` // 登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）
 }
 
+// CreateSsoTicketReq 签发一次性免登票据请求（可选 scene 区分即时唤起与首次安装接力）
+type CreateSsoTicketReq struct {
+	Scene string `json:"scene"` // 可选："" / "instant"（45 秒）；"install_handoff"（15 分钟、仅限 harness 通道、源会话有效期内可用）
+}
+
 // ExchangeSsoTicketReq 使用一次性登录票据换取后台登录态
 type ExchangeSsoTicketReq struct {
 	Ticket     string `json:"ticket" binding:"required"` // 一次性登录票据

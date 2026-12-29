@@ -47,6 +47,7 @@
             target="_blank"
             rel="noopener noreferrer"
             class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+            @click.prevent="handleDirectDownloadClick"
           >
             前往官网下载 →
           </a>
@@ -188,6 +189,10 @@ const buildDeepLinkUrl = (payload) => {
   return `gva-harness://connect?code=${encodeURIComponent(encodeBase64Url(payload))}`
 }
 
+const buildClipboardHandoffCode = (payload) => {
+  return `GVA-HANDOFF:${encodeBase64Url(payload)}`
+}
+
 const desktopConnectCode = computed(() => {
   return `GVA-CONNECT:${encodeBase64Url(desktopConnectInfo.value)}`
 })
@@ -208,6 +213,49 @@ const openDownloadPage = () => {
   return Boolean(win)
 }
 
+const writeClipboardText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const prepareInstallHandoffClipboard = async () => {
+  const payload = {
+    ...desktopConnectInfo.value
+  }
+  if (isLoggedIn.value) {
+    try {
+      const res = await createSsoTicket({ scene: 'install_handoff' })
+      const ticket = String(res?.data?.ticket || '').trim()
+      if (res?.code === 0 && ticket) {
+        payload.ssoTicket = ticket
+      }
+    } catch {
+      // 票据签发失败时仍保留环境连接信息，安装后可免填地址
+    }
+  }
+  const handoffCode = buildClipboardHandoffCode(payload)
+  const copied = await writeClipboardText(handoffCode)
+  return {
+    copied,
+    hasTicket: Boolean(payload.ssoTicket),
+    handoffCode
+  }
+}
+
+const handleDirectDownloadClick = async () => {
+  const handoff = await prepareInstallHandoffClipboard()
+  openDownloadPage()
+  if (handoff.copied && handoff.hasTicket) {
+    ElMessage.success('已打开官网下载页；15 分钟内安装并打开 GVA Harness 即可一键确认登录')
+  } else if (handoff.copied) {
+    ElMessage.info('已打开官网下载页；安装并打开 GVA Harness 后可自动带入当前连接信息')
+  }
+}
+
 const launchHarnessDesktop = async () => {
   if (launching.value) {
     return
@@ -221,7 +269,7 @@ const launchHarnessDesktop = async () => {
   if (isLoggedIn.value) {
     launching.value = true
     try {
-      const res = await createSsoTicket()
+      const res = await createSsoTicket({ scene: 'instant' })
       const ticket = String(res?.data?.ticket || '').trim()
       if (res?.code === 0 && ticket) {
         payload.ssoTicket = ticket
@@ -260,14 +308,23 @@ const launchHarnessDesktop = async () => {
     if (appOpened || document.hidden) {
       return
     }
+    const handoff = await prepareInstallHandoffClipboard()
     const opened = openDownloadPage()
     if (opened) {
-      ElMessage.info('未检测到本机已安装 GVA Harness 桌面端，已为您打开官网下载页')
+      if (handoff.copied && handoff.hasTicket) {
+        ElMessage.success('未检测到本机桌面端，已打开官网下载页；15 分钟内安装并打开 Harness 即可一键确认登录')
+      } else if (handoff.copied) {
+        ElMessage.info('未检测到本机桌面端，已打开官网下载页；安装并打开 Harness 后可自动带入当前连接信息')
+      } else {
+        ElMessage.info('未检测到本机已安装 GVA Harness 桌面端，已为您打开官网下载页')
+      }
       return
     }
     try {
       await ElMessageBox.confirm(
-        '未检测到本机已安装 GVA Harness 桌面端。浏览器拦截了自动弹出窗口，请点击下方按钮前往官网下载并安装。',
+        handoff.hasTicket
+          ? '未检测到本机已安装 GVA Harness 桌面端。点击前往下载后，15 分钟内安装并打开桌面端即可自动识别并一键确认登录。'
+          : '未检测到本机已安装 GVA Harness 桌面端。点击前往下载后，安装并打开桌面端可自动识别当前环境连接信息。',
         '未检测到 GVA Harness 桌面端',
         {
           confirmButtonText: '前往下载',
@@ -275,6 +332,9 @@ const launchHarnessDesktop = async () => {
           type: 'info'
         }
       )
+      if (!handoff.copied) {
+        await writeClipboardText(handoff.handoffCode)
+      }
       openDownloadPage()
     } catch {
       // 用户选择留在当前页

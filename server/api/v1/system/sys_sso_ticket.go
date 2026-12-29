@@ -16,13 +16,17 @@ import (
 // @Tags      SysUser
 // @Summary   为当前已登录用户签发一次性免登票据
 // @Security  ApiKeyAuth
+// @Accept    application/json
 // @Produce   application/json
-// @Success   200  {object}  response.Response{data=systemRes.SsoTicketResponse,msg=string}  "一次性免登票据"
+// @Param     data  body      systemReq.CreateSsoTicketReq                                 false  "可选签发场景（instant / install_handoff）"
+// @Success   200   {object}  response.Response{data=systemRes.SsoTicketResponse,msg=string}  "一次性免登票据"
 // @Router    /user/createSsoTicket [post]
 func (b *BaseApi) CreateSsoTicket(c *gin.Context) {
+	var req systemReq.CreateSsoTicketReq
+	_ = c.ShouldBindJSON(&req)
 	userUUID := utils.GetUserUuid(c)
 	sourceToken := utils.GetToken(c)
-	ticket, expiresAt, err := userService.CreateSsoTicket(userUUID, sourceToken)
+	ticket, expiresAt, err := userService.CreateSsoTicketWithScene(userUUID, sourceToken, req.Scene)
 	if err != nil {
 		response.FailWithMessage(err.Error(), c)
 		return
@@ -48,13 +52,12 @@ func (b *BaseApi) ExchangeSsoTicket(c *gin.Context) {
 		return
 	}
 
-	user, sourceToken, err := userService.ConsumeSsoTicket(req.Ticket)
+	targetClientType := utils.ResolveLoginClientType(c, req.ClientType)
+	user, sourceToken, err := userService.ConsumeSsoTicketForClient(req.Ticket, targetClientType)
 	if err != nil {
 		response.FailWithMessage(err.Error(), c)
 		return
 	}
-
-	targetClientType := utils.ResolveLoginClientType(c, req.ClientType)
 
 	// Web -> Harness 方向：直接签发独立的 harness 通道 JWT，避免与 Web 共享或互踢会话。
 	if targetClientType == utils.LoginClientHarness {

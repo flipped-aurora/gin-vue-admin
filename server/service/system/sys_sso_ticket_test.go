@@ -6,6 +6,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
+	"github.com/flipped-aurora/gin-vue-admin/server/utils"
 	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"github.com/songzhibin97/gkit/cache/local_cache"
@@ -100,5 +101,37 @@ func TestUserServiceSsoTicketCreateAndConsumeOnce(t *testing.T) {
 	}
 	if _, _, err := svc.ConsumeSsoTicket(disabledTicket); err == nil {
 		t.Fatalf("expected ConsumeSsoTicket to reject disabled user")
+	}
+
+	// install_handoff 场景：15 分钟有效期、仅限 harness 通道、源 token 进黑名单后自动失效
+	before := time.Now()
+	handoffTicket, handoffExpiresAt, err := svc.CreateSsoTicketWithScene(userUUID, "web-src-jwt-1", SsoTicketSceneInstallHandoff)
+	if err != nil {
+		t.Fatalf("CreateSsoTicketWithScene failed: %v", err)
+	}
+	remaining := time.Until(time.UnixMilli(handoffExpiresAt))
+	if remaining < 14*time.Minute || remaining > 16*time.Minute || handoffExpiresAt <= before.Add(14*time.Minute).UnixMilli() {
+		t.Fatalf("expected ~15m TTL for install_handoff, got remaining=%v", remaining)
+	}
+	if _, _, err := svc.ConsumeSsoTicketForClient(handoffTicket, utils.LoginClientWeb); err == nil {
+		t.Fatalf("expected install_handoff ticket to reject web channel")
+	}
+
+	handoffTicket2, _, err := svc.CreateSsoTicketWithScene(userUUID, "web-src-jwt-2", SsoTicketSceneInstallHandoff)
+	if err != nil {
+		t.Fatalf("CreateSsoTicketWithScene(2) failed: %v", err)
+	}
+	gotUser2, _, err := svc.ConsumeSsoTicketForClient(handoffTicket2, utils.LoginClientHarness)
+	if err != nil || gotUser2.UUID != userUUID {
+		t.Fatalf("expected install_handoff ticket to succeed on harness channel, user=%+v err=%v", gotUser2, err)
+	}
+
+	handoffTicket3, _, err := svc.CreateSsoTicketWithScene(userUUID, "revoked-web-jwt", SsoTicketSceneInstallHandoff)
+	if err != nil {
+		t.Fatalf("CreateSsoTicketWithScene(3) failed: %v", err)
+	}
+	global.BlackCache.Set("revoked-web-jwt", struct{}{}, time.Hour)
+	if _, _, err := svc.ConsumeSsoTicketForClient(handoffTicket3, utils.LoginClientHarness); err == nil {
+		t.Fatalf("expected install_handoff ticket to fail when source web token is blacklisted")
 	}
 }

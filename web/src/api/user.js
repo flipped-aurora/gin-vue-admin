@@ -15,10 +15,11 @@ export const login = (data) => {
 // @Security ApiKeyAuth
 // @Produce  application/json
 // @Router /user/createSsoTicket [post]
-export const createSsoTicket = () => {
+export const createSsoTicket = (data = {}) => {
   return service({
     url: '/user/createSsoTicket',
     method: 'post',
+    data,
     donNotShowLoading: true
   })
 }

@@ -44,14 +44,15 @@ import (
 )
 
 // GetOrderList
-// @Tags      Order
-// @Summary   分页获取订单列表
-// @Security  ApiKeyAuth
-// @accept    application/json
-// @Produce   application/json
-// @Param     data  body      systemReq.OrderSearch                                   true  "分页和筛选参数"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "返回列表、总数、分页信息"
-// @Router    /order/getOrderList [post]
+// @Tags         订单管理
+// @Summary      分页查询业务订单列表（支持按日期与类型筛选）
+// @Description  只读查询接口：支持按订单类型、状态与下单日期范围分页检索；若传入 report 对象则同时返回汇总统计（report 为对象而非布尔值）。
+// @Security     ApiKeyAuth
+// @accept       application/json
+// @Produce      application/json
+// @Param        data  body      systemReq.OrderSearch                                                       true  "分页与筛选条件（具体字段见 OrderSearch 注释）"
+// @Success      200   {object}  response.Response{data=response.PageResult{list=[]system.Order},msg=string}  "返回订单分页列表、总数与分页信息"
+// @Router       /order/getOrderList [post]
 func (o *OrderApi) GetOrderList(c *gin.Context) {
 	var pageInfo systemReq.OrderSearch
 	if err := c.ShouldBindJSON(&pageInfo); err != nil {
@@ -84,13 +85,15 @@ func (o *OrderApi) GetOrderList(c *gin.Context) {
   - 上传文件通常来自 `multipart/form-data`
   - 鉴权 token、特殊网关头、追踪信息常来自 Header 或 Cookie
 - 成功 / 失败统一使用 `response` 包
-- Swagger 注释让接口契约对前端和文档生成都可见
+- 完整的 `@Summary`/`@Description` 与具体响应类型让前端、Swagger 文档与 MCP / Harness AI 都能准确理解接口作用与调用方式
 
 ## 常见错误
 
 - 在 API 层直接操作数据库
 - 直接 `c.JSON(...)`，绕开统一响应
-- 没有 Swagger 注释或注释和实际行为不一致
+- 没有 Swagger 注释、注释与实际行为不一致，或只写「获取列表」未说明业务对象与参数模式
+- 同一业务域的 `@Tags` / `sys_apis.api_group` 中英文混用，导致接口分散在不同模块
+- 改了接口或入出参结构体但忘记重新执行 `swag init`
 - 不看参数真实来源，机械地一律使用 `ShouldBindJSON`
 - 本该从 Header / Cookie / Query / form-data 取的数据，却硬塞进 body
 

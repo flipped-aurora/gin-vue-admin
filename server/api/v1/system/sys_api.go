@@ -89,12 +89,12 @@ func (s *SystemApiApi) GetApiGroups(c *gin.Context) {
 }
 
 // IgnoreApi
-// @Tags      IgnoreApi
-// @Summary   忽略API
+// @Tags      SysApi
+// @Summary   忽略或取消忽略指定API的同步检测
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      system.SysIgnoreApi            true  "忽略或取消忽略的API（path, method, flag）"
+// @Param     data  body      system.SysIgnoreApi            true  "忽略或取消忽略的API（path、method、flag）"
 // @Success   200   {object}  response.Response{msg=string}  "忽略API成功"
 // @Router    /api/ignoreApi [post]
 func (s *SystemApiApi) IgnoreApi(c *gin.Context) {

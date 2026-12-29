@@ -7,9 +7,9 @@ import (
 )
 
 type Response struct {
-	Code int         `json:"code"`
-	Data interface{} `json:"data"`
-	Msg  string      `json:"msg"`
+	Code int         `json:"code"` // 业务状态码：0=成功，7=失败
+	Data interface{} `json:"data"` // 业务返回数据
+	Msg  string      `json:"msg"`  // 提示信息
 }
 
 const (

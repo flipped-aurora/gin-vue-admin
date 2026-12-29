@@ -17,6 +17,15 @@ import (
 	"go.uber.org/zap"
 )
 
+// LLMAutoSSE
+// @Tags      AutoCode
+// @Summary   以SSE事件流方式调用大模型自动生成代码
+// @Description  强制以 text/event-stream 流式转发上游大模型生成事件，结束时发送 done 事件。
+// @Accept    application/json
+// @Produce   text/event-stream
+// @Param     data  body      common.JSONMap  true  "大模型流式生成请求参数"
+// @Success   200   {string}  string          "text/event-stream 流式响应"
+// @Router    /autoCode/llmAutoSSE [post]
 func (autoApi *AutoCodeApi) LLMAutoSSE(c *gin.Context) {
 	var llm common.JSONMap
 	if err := c.ShouldBindJSON(&llm); err != nil {

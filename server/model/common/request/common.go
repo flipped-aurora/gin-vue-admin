@@ -37,7 +37,7 @@ func (r *GetById) Uint() uint {
 }
 
 type IdsReq struct {
-	Ids []int `json:"ids" form:"ids"`
+	Ids []int `json:"ids" form:"ids"` // 待操作主键ID列表
 }
 
 // GetAuthorityId Get role by id structure

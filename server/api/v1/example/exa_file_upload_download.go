@@ -43,7 +43,15 @@ func (b *FileUploadAndDownloadApi) UploadFile(c *gin.Context) {
 	response.OkWithDetailed(exampleRes.ExaFileResponse{File: file}, "上传成功", c)
 }
 
-// EditFileName 编辑文件名或者备注
+// EditFileName
+// @Tags      ExaFileUploadAndDownload
+// @Summary   编辑媒体库文件名称或备注
+// @Security  ApiKeyAuth
+// @accept    application/json
+// @Produce   application/json
+// @Param     data  body      example.ExaFileUploadAndDownload  true  "文件ID与更新后的名称/备注"
+// @Success   200   {object}  response.Response{msg=string}     "编辑成功"
+// @Router    /fileUploadAndDownload/editFileName [post]
 func (b *FileUploadAndDownloadApi) EditFileName(c *gin.Context) {
 	var file example.ExaFileUploadAndDownload
 	err := c.ShouldBindJSON(&file)

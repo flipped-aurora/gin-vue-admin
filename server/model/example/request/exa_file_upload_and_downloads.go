@@ -5,6 +5,6 @@ import (
 )
 
 type ExaAttachmentCategorySearch struct {
-	ClassId int `json:"classId" form:"classId"`
+	ClassId int `json:"classId" form:"classId"` // 附件分类ID，不传或传0时查询全部分类
 	request.PageInfo
 }

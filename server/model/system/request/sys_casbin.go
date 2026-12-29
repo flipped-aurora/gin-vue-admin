@@ -8,8 +8,8 @@ type CasbinInfo struct {
 
 // CasbinInReceive Casbin structure for input parameters
 type CasbinInReceive struct {
-	AuthorityId uint         `json:"authorityId"` // 权限id
-	CasbinInfos []CasbinInfo `json:"casbinInfos"`
+	AuthorityId uint         `json:"authorityId"` // 角色ID
+	CasbinInfos []CasbinInfo `json:"casbinInfos"` // 角色拥有的接口权限规则列表（全量覆盖）
 }
 
 func DefaultCasbin() []CasbinInfo {

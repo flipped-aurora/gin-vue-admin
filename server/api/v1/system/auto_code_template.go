@@ -83,13 +83,13 @@ func (a *AutoCodeTemplateApi) Create(c *gin.Context) {
 }
 
 // AddFunc
-// @Tags      AddFunc
-// @Summary   增加方法
+// @Tags      AutoCodeTemplate
+// @Summary   为已有代码生成模块追加自定义接口方法
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      request.AutoCode  true  "增加方法"
-// @Success   200   {string}  string                 "{"success":true,"data":{},"msg":"创建成功"}"
+// @Param     data  body      request.AutoFunc               true  "追加方法定义（方法名、路由、HTTP方法及预览开关）"
+// @Success   200   {object}  response.Response{data=object,msg=string}  "预览代码或创建成功"
 // @Router    /autoCode/addFunc [post]
 func (a *AutoCodeTemplateApi) AddFunc(c *gin.Context) {
 	var info request.AutoFunc

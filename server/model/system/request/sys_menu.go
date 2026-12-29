@@ -7,7 +7,7 @@ import (
 
 // AddMenuAuthorityInfo Add menu authority info structure
 type AddMenuAuthorityInfo struct {
-	Menus       []system.SysBaseMenu `json:"menus"`
+	Menus       []system.SysBaseMenu `json:"menus"`       // 分配给该角色的菜单列表（全量覆盖）
 	AuthorityId uint                 `json:"authorityId"` // 角色ID
 }
 

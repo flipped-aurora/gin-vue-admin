@@ -12,11 +12,11 @@ import (
 type AttachmentCategoryApi struct{}
 
 // GetCategoryList
-// @Tags      GetCategoryList
-// @Summary   媒体库分类列表
-// @Security  AttachmentCategory
+// @Tags      ExaAttachmentCategory
+// @Summary   获取媒体库附件分类树列表
+// @Security  ApiKeyAuth
 // @Produce   application/json
-// @Success   200   {object}  response.Response{data=example.ExaAttachmentCategory,msg=string}  "媒体库分类列表"
+// @Success   200   {object}  response.Response{data=[]example.ExaAttachmentCategory,msg=string}  "媒体库附件分类列表"
 // @Router    /attachmentCategory/getCategoryList [get]
 func (a *AttachmentCategoryApi) GetCategoryList(c *gin.Context) {
 	res, err := attachmentCategoryService.GetCategoryList()
@@ -29,12 +29,13 @@ func (a *AttachmentCategoryApi) GetCategoryList(c *gin.Context) {
 }
 
 // AddCategory
-// @Tags      AddCategory
-// @Summary   添加媒体库分类
-// @Security  AttachmentCategory
+// @Tags      ExaAttachmentCategory
+// @Summary   新增或更新媒体库附件分类
+// @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      example.ExaAttachmentCategory  true  "媒体库分类数据"// @Success   200   {object}  response.Response{msg=string}   "添加媒体库分类"
+// @Param     data  body      example.ExaAttachmentCategory  true  "媒体库附件分类信息（含名称、父级ID等）"
+// @Success   200   {object}  response.Response{msg=string}  "创建/更新成功"
 // @Router    /attachmentCategory/addCategory [post]
 func (a *AttachmentCategoryApi) AddCategory(c *gin.Context) {
 	var req example.ExaAttachmentCategory
@@ -53,13 +54,13 @@ func (a *AttachmentCategoryApi) AddCategory(c *gin.Context) {
 }
 
 // DeleteCategory
-// @Tags      DeleteCategory
-// @Summary   删除分类
-// @Security  AttachmentCategory
+// @Tags      ExaAttachmentCategory
+// @Summary   删除媒体库附件分类
+// @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      common.GetById                true  "分类id"
-// @Success   200   {object}  response.Response{msg=string}  "删除分类"
+// @Param     data  body      common.GetById                true  "待删除分类ID"
+// @Success   200   {object}  response.Response{msg=string}  "删除成功"
 // @Router    /attachmentCategory/deleteCategory [post]
 func (a *AttachmentCategoryApi) DeleteCategory(c *gin.Context) {
 	var req common.GetById

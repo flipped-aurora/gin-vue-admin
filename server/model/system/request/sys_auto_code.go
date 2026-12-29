@@ -11,8 +11,8 @@ import (
 )
 
 type AutoCode struct {
-	Package             string                 `json:"package"`
-	PackageT            string                 `json:"-"`
+	Package             string                 `json:"package"`                              // 目标包名（对应 autoCodePackage 的 packageName）
+	PackageT            string                 `json:"-"`                                    // 目标包名首字母大写形式（内部派生）
 	TableName           string                 `json:"tableName" example:"表名"`              // 表名
 	BusinessDB          string                 `json:"businessDB" example:"业务数据库"`          // 业务数据库
 	StructName          string                 `json:"structName" example:"Struct名称"`       // Struct名称
@@ -30,12 +30,12 @@ type AutoCode struct {
 	IsTree              bool                   `json:"isTree" example:"false"`              // 是否树形结构
 	TreeJson            string                 `json:"treeJson" example:"展示的树json字段"`       // 展示的树json字段
 	IsAdd               bool                   `json:"isAdd" example:"false"`               // 是否新增
-	Fields              []*AutoCodeField       `json:"fields"`
-	GenerateWeb         bool                   `json:"generateWeb" example:"true"`    // 是否生成web
-	GenerateServer      bool                   `json:"generateServer" example:"true"` // 是否生成server
+	Fields              []*AutoCodeField       `json:"fields"`                              // 结构体字段定义列表
+	GenerateWeb         bool                   `json:"generateWeb" example:"true"`          // 是否生成web
+	GenerateServer      bool                   `json:"generateServer" example:"true"`       // 是否生成server
 	Module              string                 `json:"-"`
 	DictTypes           []string               `json:"-"`
-	PrimaryField        *AutoCodeField         `json:"primaryField"`
+	PrimaryField        *AutoCodeField         `json:"primaryField"` // 主键字段定义
 	DataSourceMap       map[string]*DataSource `json:"-"`
 	HasPic              bool                   `json:"-"`
 	HasFile             bool                   `json:"-"`
@@ -50,12 +50,12 @@ type AutoCode struct {
 }
 
 type DataSource struct {
-	DBName       string `json:"dbName"`
-	Table        string `json:"table"`
-	Label        string `json:"label"`
-	Value        string `json:"value"`
-	Association  int    `json:"association"` // 关联关系 1 一对一 2 一对多
-	HasDeletedAt bool   `json:"hasDeletedAt"`
+	DBName       string `json:"dbName"`       // 关联表所在数据库名（为空表示默认库）
+	Table        string `json:"table"`        // 关联表名
+	Label        string `json:"label"`        // 下拉展示字段列名
+	Value        string `json:"value"`        // 关联值字段列名
+	Association  int    `json:"association"`  // 关联关系：1 一对一，2 一对多
+	HasDeletedAt bool   `json:"hasDeletedAt"` // 关联表是否包含 deleted_at 软删除列
 }
 
 func (r *AutoCode) Apis() []model.SysApi {
@@ -249,7 +249,7 @@ type AutoCodeField struct {
 }
 
 type AutoFunc struct {
-	Package         string `json:"package"`
+	Package         string `json:"package"`         // 目标包名
 	FuncName        string `json:"funcName"`        // 方法名称
 	Router          string `json:"router"`          // 路由名称
 	FuncDesc        string `json:"funcDesc"`        // 方法介绍
@@ -270,22 +270,22 @@ type AutoFunc struct {
 }
 
 type InitMenu struct {
-	PlugName   string `json:"plugName"`
-	ParentMenu string `json:"parentMenu"`
-	Menus      []uint `json:"menus"`
+	PlugName   string `json:"plugName"`   // 目标插件名
+	ParentMenu string `json:"parentMenu"` // 父级菜单名称或路由名
+	Menus      []uint `json:"menus"`      // 待写入插件初始化代码的菜单ID列表
 }
 
 type InitApi struct {
-	PlugName string `json:"plugName"`
-	APIs     []uint `json:"apis"`
+	PlugName string `json:"plugName"` // 目标插件名
+	APIs     []uint `json:"apis"`     // 待写入插件初始化代码的API ID列表
 }
 
 type InitDictionary struct {
-	PlugName     string `json:"plugName"`
-	Dictionaries []uint `json:"dictionaries"`
+	PlugName     string `json:"plugName"`     // 目标插件名
+	Dictionaries []uint `json:"dictionaries"` // 待写入插件初始化代码的字典ID列表
 }
 
 type LLMAutoCode struct {
-	Prompt string `json:"prompt" form:"prompt" gorm:"column:prompt;comment:提示语;type:text;"` //提示语
-	Mode   string `json:"mode" form:"mode" gorm:"column:mode;comment:模式;type:text;"`        //模式
+	Prompt string `json:"prompt" form:"prompt" gorm:"column:prompt;comment:提示语;type:text;"` // 给大模型的自然语言提示语
+	Mode   string `json:"mode" form:"mode" gorm:"column:mode;comment:模式;type:text;"`        // AI 生成模式标识
 }

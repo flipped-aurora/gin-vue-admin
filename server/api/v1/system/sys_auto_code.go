@@ -17,6 +17,14 @@ import (
 
 type AutoCodeApi struct{}
 
+// GetDB
+// @Tags      AutoCode
+// @Summary   获取代码生成可用的数据库列表
+// @Security  ApiKeyAuth
+// @Produce   application/json
+// @Param     businessDB  query     string                                                 false  "业务库别名（留空查询主库）"
+// @Success   200         {object}  response.Response{data=map[string]interface{},msg=string}  "返回数据库列表 dbs 与配置的业务库 dbList"
+// @Router    /autoCode/getDB [get]
 func (autoApi *AutoCodeApi) GetDB(c *gin.Context) {
 	businessDB := c.Query("businessDB")
 	dbs, err := autoCodeService.Database(businessDB).GetDB(businessDB)
@@ -38,6 +46,15 @@ func (autoApi *AutoCodeApi) GetDB(c *gin.Context) {
 	response.OkWithDetailed(gin.H{"dbs": dbs, "dbList": dbList}, "获取成功", c)
 }
 
+// GetTables
+// @Tags      AutoCode
+// @Summary   获取指定数据库下的全部数据表列表
+// @Security  ApiKeyAuth
+// @Produce   application/json
+// @Param     dbName      query     string                                                 false  "数据库名（留空使用当前激活库）"
+// @Param     businessDB  query     string                                                 false  "业务库别名（可选）"
+// @Success   200         {object}  response.Response{data=map[string]interface{},msg=string}  "返回数据表名列表 tables"
+// @Router    /autoCode/getTables [get]
 func (autoApi *AutoCodeApi) GetTables(c *gin.Context) {
 	dbName := c.Query("dbName")
 	businessDB := c.Query("businessDB")
@@ -61,6 +78,16 @@ func (autoApi *AutoCodeApi) GetTables(c *gin.Context) {
 	response.OkWithDetailed(gin.H{"tables": tables}, "获取成功", c)
 }
 
+// GetColumn
+// @Tags      AutoCode
+// @Summary   获取指定数据表的字段结构信息
+// @Security  ApiKeyAuth
+// @Produce   application/json
+// @Param     tableName   query     string                                                 true   "数据表名称"
+// @Param     dbName      query     string                                                 false  "数据库名（留空使用当前激活库）"
+// @Param     businessDB  query     string                                                 false  "业务库别名（可选）"
+// @Success   200         {object}  response.Response{data=map[string]interface{},msg=string}  "返回字段结构列表 columns"
+// @Router    /autoCode/getColumn [get]
 func (autoApi *AutoCodeApi) GetColumn(c *gin.Context) {
 	businessDB := c.Query("businessDB")
 	dbName := c.Query("dbName")
@@ -84,6 +111,15 @@ func (autoApi *AutoCodeApi) GetColumn(c *gin.Context) {
 	response.OkWithDetailed(gin.H{"columns": columns}, "获取成功", c)
 }
 
+// LLMAuto
+// @Tags      AutoCode
+// @Summary   调用大模型自动生成代码或表单设计
+// @Description  支持同步 JSON 响应或通过 stream=true / response_mode=streaming 启用流式透传输出。
+// @Accept    application/json
+// @Produce   application/json
+// @Param     data  body      common.JSONMap                                    true  "大模型生成请求参数（含提示词、模式与可选 stream 标识）"
+// @Success   200   {object}  response.Response{data=object,msg=string}         "返回大模型生成结果"
+// @Router    /autoCode/llmAuto [post]
 func (autoApi *AutoCodeApi) LLMAuto(c *gin.Context) {
 	var llm common.JSONMap
 	if err := c.ShouldBindJSON(&llm); err != nil {

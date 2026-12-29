@@ -530,12 +530,12 @@
                     "application/json"
                 ],
                 "tags": [
-                    "IgnoreApi"
+                    "SysApi"
                 ],
-                "summary": "忽略API",
+                "summary": "忽略或取消忽略指定API的同步检测",
                 "parameters": [
                     {
-                        "description": "忽略或取消忽略的API（path, method, flag）",
+                        "description": "忽略或取消忽略的API（path、method、flag）",
                         "name": "data",
                         "in": "body",
                         "required": true,
@@ -732,7 +732,7 @@
             "post": {
                 "security": [
                     {
-                        "AttachmentCategory": []
+                        "ApiKeyAuth": []
                     }
                 ],
                 "consumes": [
@@ -742,12 +742,12 @@
                     "application/json"
                 ],
                 "tags": [
-                    "AddCategory"
+                    "ExaAttachmentCategory"
                 ],
-                "summary": "添加媒体库分类",
+                "summary": "新增或更新媒体库附件分类",
                 "parameters": [
                     {
-                        "description": "媒体库分类数据",
+                        "description": "媒体库附件分类信息（含名称、父级ID等）",
                         "name": "data",
                         "in": "body",
                         "required": true,
@@ -756,14 +756,33 @@
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "创建/更新成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
             }
         },
         "/attachmentCategory/deleteCategory": {
             "post": {
                 "security": [
                     {
-                        "AttachmentCategory": []
+                        "ApiKeyAuth": []
                     }
                 ],
                 "consumes": [
@@ -773,12 +792,12 @@
                     "application/json"
                 ],
                 "tags": [
-                    "DeleteCategory"
+                    "ExaAttachmentCategory"
                 ],
-                "summary": "删除分类",
+                "summary": "删除媒体库附件分类",
                 "parameters": [
                     {
-                        "description": "分类id",
+                        "description": "待删除分类ID",
                         "name": "data",
                         "in": "body",
                         "required": true,
@@ -789,7 +808,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "删除分类",
+                        "description": "删除成功",
                         "schema": {
                             "allOf": [
                                 {
@@ -813,19 +832,19 @@
             "get": {
                 "security": [
                     {
-                        "AttachmentCategory": []
+                        "ApiKeyAuth": []
                     }
                 ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "GetCategoryList"
+                    "ExaAttachmentCategory"
                 ],
-                "summary": "媒体库分类列表",
+                "summary": "获取媒体库附件分类树列表",
                 "responses": {
                     "200": {
-                        "description": "媒体库分类列表",
+                        "description": "媒体库附件分类列表",
                         "schema": {
                             "allOf": [
                                 {
@@ -835,7 +854,10 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/example.ExaAttachmentCategory"
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/example.ExaAttachmentCategory"
+                                            }
                                         },
                                         "msg": {
                                             "type": "string"
@@ -1421,25 +1443,40 @@
                     "application/json"
                 ],
                 "tags": [
-                    "AddFunc"
+                    "AutoCodeTemplate"
                 ],
-                "summary": "增加方法",
+                "summary": "为已有代码生成模块追加自定义接口方法",
                 "parameters": [
                     {
-                        "description": "增加方法",
+                        "description": "追加方法定义（方法名、路由、HTTP方法及预览开关）",
                         "name": "data",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/request.AutoCode"
+                            "$ref": "#/definitions/request.AutoFunc"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "{\"success\":true,\"data\":{},\"msg\":\"创建成功\"}",
+                        "description": "预览代码或创建成功",
                         "schema": {
-                            "type": "string"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -1630,6 +1667,345 @@
                                 {
                                     "type": "object",
                                     "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/deleteAIWorkflowSession": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "按ID删除AI工作流会话",
+                "parameters": [
+                    {
+                        "description": "待删除会话ID",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.GetById"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "删除成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/dumpAIWorkflowMarkdown": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "将AI工作流会话内容导出落盘为Markdown文件",
+                "parameters": [
+                    {
+                        "description": "导出目录、文件名与Markdown内容",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SysAIWorkflowMarkdownDump"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "落盘成功，返回文件路径信息",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "$ref": "#/definitions/response.AIWorkflowMarkdownDumpResult"
+                                            }
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/getAIWorkflowSessionDetail": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "按ID获取AI工作流会话详情",
+                "parameters": [
+                    {
+                        "description": "会话ID",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.GetById"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回完整会话记录",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "$ref": "#/definitions/system.SysAIWorkflowSession"
+                                            }
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/getAIWorkflowSessionList": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "分页查询当前用户的AI工作流会话列表",
+                "parameters": [
+                    {
+                        "description": "分页与筛选条件",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SysAIWorkflowSessionSearch"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回会话摘要分页列表",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/response.SysAIWorkflowSessionListItem"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/getColumn": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "获取指定数据表的字段结构信息",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "数据表名称",
+                        "name": "tableName",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "数据库名（留空使用当前激活库）",
+                        "name": "dbName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "业务库别名（可选）",
+                        "name": "businessDB",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回字段结构列表 columns",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/getDB": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "获取代码生成可用的数据库列表",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "业务库别名（留空查询主库）",
+                        "name": "businessDB",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回数据库列表 dbs 与配置的业务库 dbList",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
                                         "msg": {
                                             "type": "string"
                                         }
@@ -1833,6 +2209,60 @@
                                                     }
                                                 }
                                             ]
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/getTables": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "获取指定数据库下的全部数据表列表",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "数据库名（留空使用当前激活库）",
+                        "name": "dbName",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "业务库别名（可选）",
+                        "name": "businessDB",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回数据表名列表 tables",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
                                         },
                                         "msg": {
                                             "type": "string"
@@ -2089,9 +2519,7 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {
-                                                "type": "object"
-                                            }
+                                            "items": {}
                                         },
                                         "msg": {
                                             "type": "string"
@@ -2099,6 +2527,89 @@
                                     }
                                 }
                             ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/llmAuto": {
+            "post": {
+                "description": "支持同步 JSON 响应或通过 stream=true / response_mode=streaming 启用流式透传输出。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "调用大模型自动生成代码或表单设计",
+                "parameters": [
+                    {
+                        "description": "大模型生成请求参数（含提示词、模式与可选 stream 标识）",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回大模型生成结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/llmAutoSSE": {
+            "post": {
+                "description": "强制以 text/event-stream 流式转发上游大模型生成事件，结束时发送 done 事件。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "text/event-stream"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "以SSE事件流方式调用大模型自动生成代码",
+                "parameters": [
+                    {
+                        "description": "大模型流式生成请求参数",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "text/event-stream 流式响应",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
@@ -2274,6 +2785,98 @@
                 }
             }
         },
+        "/autoCode/mcpStaticTools": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "获取MCP静态工具分类、角色与运行时策略总览",
+                "responses": {
+                    "200": {
+                        "description": "静态工具治理总览",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/mcpTool.StaticToolsOverview"
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/autoCode/mcpStaticToolsPolicy": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "动态更新MCP静态工具运行时启用开关与角色策略（无需重启MCP服务）",
+                "parameters": [
+                    {
+                        "description": "静态工具运行时策略",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/config.MCPStaticToolPolicy"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "更新后的静态工具治理总览",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/mcpTool.StaticToolsOverview"
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/autoCode/mcpStatus": {
             "post": {
                 "security": [
@@ -2395,9 +2998,7 @@
                                     "properties": {
                                         "data": {
                                             "type": "array",
-                                            "items": {
-                                                "type": "object"
-                                            }
+                                            "items": {}
                                         },
                                         "msg": {
                                             "type": "string"
@@ -2618,6 +3219,62 @@
                 }
             }
         },
+        "/autoCode/saveAIWorkflowSession": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AutoCode"
+                ],
+                "summary": "新建或更新AI工作流会话",
+                "parameters": [
+                    {
+                        "description": "会话保存参数",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SysAIWorkflowSessionUpsert"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功，返回会话详情",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "$ref": "#/definitions/system.SysAIWorkflowSession"
+                                            }
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/base/captcha": {
             "post": {
                 "security": [
@@ -2648,6 +3305,54 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/response.SysCaptchaResponse"
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/base/exchangeSsoTicket": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Base"
+                ],
+                "summary": "使用一次性免登票据换取后台登录态",
+                "parameters": [
+                    {
+                        "description": "一次性免登票据",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.ExchangeSsoTicketReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回包括用户信息,token,过期时间",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.LoginResponse"
                                         },
                                         "msg": {
                                             "type": "string"
@@ -3250,6 +3955,56 @@
                 "responses": {
                     "200": {
                         "description": "删除文件",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/fileUploadAndDownload/editFileName": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ExaFileUploadAndDownload"
+                ],
+                "summary": "编辑媒体库文件名称或备注",
+                "parameters": [
+                    {
+                        "description": "文件ID与更新后的名称/备注",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/example.ExaFileUploadAndDownload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "编辑成功",
                         "schema": {
                             "allOf": [
                                 {
@@ -4043,12 +4798,12 @@
                     "application/json"
                 ],
                 "tags": [
-                    "CheckDB"
+                    "InitDB"
                 ],
-                "summary": "初始化用户数据库",
+                "summary": "检查系统数据库是否已完成初始化",
                 "responses": {
                     "200": {
-                        "description": "初始化用户数据库",
+                        "description": "返回 needInit 布尔标识与提示信息",
                         "schema": {
                             "allOf": [
                                 {
@@ -4714,6 +5469,1073 @@
                 "responses": {
                     "200": {
                         "description": "更新菜单",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/createReference": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "在技能目录下新建参考文档文件",
+                "parameters": [
+                    {
+                        "description": "参考文档文件名参数",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillReferenceCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "创建成功，返回文件名与内容",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/createResource": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "在技能目录下新建资源文件",
+                "parameters": [
+                    {
+                        "description": "资源文件名参数",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillResourceCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "创建成功，返回文件名与内容",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/createScript": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "在技能目录下新建脚本文件",
+                "parameters": [
+                    {
+                        "description": "脚本文件名与脚本类型",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillScriptCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "创建成功，返回文件名与初始内容",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/createTemplate": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "在技能目录下新建模板文件",
+                "parameters": [
+                    {
+                        "description": "模板文件名参数",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillTemplateCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "创建成功，返回文件名与内容",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/deleteSkill": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "删除指定本地技能目录",
+                "parameters": [
+                    {
+                        "description": "目标工具与待删除技能名称",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillDeleteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "删除成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/downloadOnlineSkill": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "从在线技能市场下载并安装技能到本地工具目录",
+                "parameters": [
+                    {
+                        "description": "在线技能ID、版本号与目标AI工具",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.DownloadOnlineSkillReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "下载成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getGlobalConstraint": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "读取指定AI工具的全局规范约束文件",
+                "parameters": [
+                    {
+                        "description": "目标AI工具标识",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillToolRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回规范内容 content 与是否存在 exists",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getReference": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "读取技能目录下的参考文档内容",
+                "parameters": [
+                    {
+                        "description": "工具、技能与参考文档文件名",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回参考文档内容 content",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getResource": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "读取技能目录下的资源文件内容",
+                "parameters": [
+                    {
+                        "description": "工具、技能与资源文件名",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回资源内容 content",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getScript": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "读取技能目录下的脚本文件内容",
+                "parameters": [
+                    {
+                        "description": "工具、技能与脚本文件名",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回脚本内容 content",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getSkillDetail": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "获取单个技能的元数据与文件清单详情",
+                "parameters": [
+                    {
+                        "description": "AI工具与技能名称",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillDetailRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回技能详情 detail",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getSkillList": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "获取指定AI工具下的本地技能列表",
+                "parameters": [
+                    {
+                        "description": "目标AI工具标识",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillToolRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回技能列表 skills",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getTemplate": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "读取技能目录下的模板文件内容",
+                "parameters": [
+                    {
+                        "description": "工具、技能与模板文件名",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "返回模板内容 content",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/getTools": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "获取受支持的AI编码工具目录列表",
+                "responses": {
+                    "200": {
+                        "description": "返回支持的工具清单 tools",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        },
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/packageSkill": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/zip"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "打包下载指定本地技能为ZIP压缩包",
+                "parameters": [
+                    {
+                        "description": "待打包的工具与技能名称",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillPackageRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "技能ZIP压缩包",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveGlobalConstraint": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存指定AI工具的全局规范约束文件",
+                "parameters": [
+                    {
+                        "description": "全局约束正文与可选同步工具列表",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillGlobalConstraintSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveReference": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存技能目录下的参考文档内容",
+                "parameters": [
+                    {
+                        "description": "参考文档文件名与正文内容",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveResource": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存技能目录下的资源文件内容",
+                "parameters": [
+                    {
+                        "description": "资源文件名与正文内容",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveScript": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存技能目录下的脚本文件内容",
+                "parameters": [
+                    {
+                        "description": "脚本文件名与正文内容",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveSkill": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存技能定义（SKILL.md与元数据）",
+                "parameters": [
+                    {
+                        "description": "技能内容与可选同步工具列表",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/skills/saveTemplate": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Skills"
+                ],
+                "summary": "保存技能目录下的模板文件内容",
+                "parameters": [
+                    {
+                        "description": "模板文件名与正文内容",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/request.SkillFileSaveRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "保存成功",
                         "schema": {
                             "allOf": [
                                 {
@@ -6229,7 +8051,7 @@
                             "type": "string"
                         },
                         "collectionFormat": "csv",
-                        "name": "createdAtRange[]",
+                        "name": "createdAtRange",
                         "in": "query"
                     },
                     {
@@ -6535,22 +8357,31 @@
         },
         "/sysExportTemplate/exportExcelByToken": {
             "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "公开下载接口：凭 exportExcel 接口签发的一次性 token 参数直接下载生成的 Excel 文件（用完即焚）。",
                 "produces": [
-                    "application/json"
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 ],
                 "tags": [
-                    "ExportExcelByToken"
+                    "SysExportTemplate"
                 ],
-                "summary": "导出表格",
-                "responses": {}
+                "summary": "通过一次性导出令牌下载Excel文件",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "一次性导出令牌",
+                        "name": "token",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Excel文件内容",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
             }
         },
         "/sysExportTemplate/exportTemplate": {
@@ -6575,22 +8406,31 @@
         },
         "/sysExportTemplate/exportTemplateByToken": {
             "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
+                "description": "公开下载接口：凭 exportTemplate 接口签发的一次性 token 参数下载空表头导入模板（用完即焚）。",
                 "produces": [
-                    "application/json"
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 ],
                 "tags": [
-                    "ExportTemplateByToken"
+                    "SysExportTemplate"
                 ],
-                "summary": "通过token导出表格模板",
-                "responses": {}
+                "summary": "通过一次性导出令牌下载导入模板Excel",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "一次性模板导出令牌",
+                        "name": "token",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Excel模板文件内容",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
             }
         },
         "/sysExportTemplate/findSysExportTemplate": {
@@ -8263,7 +10103,7 @@
                             "type": "string"
                         },
                         "collectionFormat": "csv",
-                        "name": "createdAtRange[]",
+                        "name": "createdAtRange",
                         "in": "query"
                     },
                     {
@@ -8665,6 +10505,58 @@
                                 {
                                     "type": "object",
                                     "properties": {
+                                        "msg": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/user/createSsoTicket": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SysUser"
+                ],
+                "summary": "为当前已登录用户签发一次性免登票据",
+                "parameters": [
+                    {
+                        "description": "可选签发场景（instant / install_handoff）",
+                        "name": "data",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/request.CreateSsoTicketReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "一次性免登票据",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/response.SsoTicketResponse"
+                                        },
                                         "msg": {
                                             "type": "string"
                                         }
@@ -9396,6 +11288,18 @@
                         "type": "integer"
                     }
                 },
+                "disabled_tools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "enabled_tools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "expose_dev_tools": {
                     "type": "boolean"
                 },
@@ -9427,6 +11331,15 @@
                 "stateless": {
                     "type": "boolean"
                 },
+                "tool_authority_ids": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
                 "upstream_base_url": {
                     "type": "string"
                 },
@@ -9434,6 +11347,44 @@
                     "type": "string"
                 },
                 "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "config.MCPStaticToolPolicy": {
+            "type": "object",
+            "properties": {
+                "disabledTools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "enabledTools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "exposeDevTools": {
+                    "type": "boolean"
+                },
+                "toolOverrides": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
+                    }
+                },
+                "toolRoles": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "updatedAt": {
                     "type": "string"
                 }
             }
@@ -10421,6 +12372,88 @@
                 }
             }
         },
+        "mcpTool.StaticToolStatusItem": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "configDisabled": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "destructive": {
+                    "type": "boolean"
+                },
+                "disabledReason": {
+                    "type": "string"
+                },
+                "effectiveAuthorityIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "effectiveEnabled": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "readOnly": {
+                    "type": "boolean"
+                },
+                "runtimeEnabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "mcpTool.StaticToolsOverview": {
+            "type": "object",
+            "properties": {
+                "configDisabledTools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "configEnabledTools": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "devAuthorityIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "env": {
+                    "type": "string"
+                },
+                "exposeDevToolsConfig": {
+                    "type": "boolean"
+                },
+                "exposeDevToolsEffective": {
+                    "type": "boolean"
+                },
+                "policy": {
+                    "$ref": "#/definitions/config.MCPStaticToolPolicy"
+                },
+                "productionLocked": {
+                    "type": "boolean"
+                },
+                "tools": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/mcpTool.StaticToolStatusItem"
+                    }
+                }
+            }
+        },
         "model.Info": {
             "type": "object",
             "properties": {
@@ -10465,6 +12498,7 @@
                     "type": "integer"
                 },
                 "menus": {
+                    "description": "分配给该角色的菜单列表（全量覆盖）",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysBaseMenu"
@@ -10516,6 +12550,7 @@
                     "example": "Struct中文名称"
                 },
                 "fields": {
+                    "description": "结构体字段定义列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/request.AutoCodeField"
@@ -10557,6 +12592,7 @@
                     "example": false
                 },
                 "package": {
+                    "description": "目标包名（对应 autoCodePackage 的 packageName）",
                     "type": "string"
                 },
                 "packageName": {
@@ -10565,7 +12601,12 @@
                     "example": "文件名称"
                 },
                 "primaryField": {
-                    "$ref": "#/definitions/request.AutoCodeField"
+                    "description": "主键字段定义",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/request.AutoCodeField"
+                        }
+                    ]
                 },
                 "structName": {
                     "description": "Struct名称",
@@ -10685,6 +12726,83 @@
                 }
             }
         },
+        "request.AutoFunc": {
+            "type": "object",
+            "properties": {
+                "abbreviation": {
+                    "description": "Struct简称",
+                    "type": "string"
+                },
+                "apiFunc": {
+                    "description": "API方法",
+                    "type": "string"
+                },
+                "businessDB": {
+                    "description": "业务库",
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Struct中文名称",
+                    "type": "string"
+                },
+                "funcDesc": {
+                    "description": "方法介绍",
+                    "type": "string"
+                },
+                "funcName": {
+                    "description": "方法名称",
+                    "type": "string"
+                },
+                "humpPackageName": {
+                    "description": "go文件名称",
+                    "type": "string"
+                },
+                "isAi": {
+                    "description": "是否AI",
+                    "type": "boolean"
+                },
+                "isAuth": {
+                    "description": "是否鉴权",
+                    "type": "boolean"
+                },
+                "isPlugin": {
+                    "description": "是否插件",
+                    "type": "boolean"
+                },
+                "isPreview": {
+                    "description": "是否预览",
+                    "type": "boolean"
+                },
+                "jsFunc": {
+                    "description": "JS方法",
+                    "type": "string"
+                },
+                "method": {
+                    "description": "方法",
+                    "type": "string"
+                },
+                "package": {
+                    "description": "目标包名",
+                    "type": "string"
+                },
+                "packageName": {
+                    "description": "文件名称",
+                    "type": "string"
+                },
+                "router": {
+                    "description": "路由名称",
+                    "type": "string"
+                },
+                "serverFunc": {
+                    "description": "服务方法",
+                    "type": "string"
+                },
+                "structName": {
+                    "description": "Struct名称",
+                    "type": "string"
+                }
+            }
+        },
         "request.AutoMcpTestReq": {
             "type": "object",
             "required": [
@@ -10693,10 +12811,12 @@
             ],
             "properties": {
                 "arguments": {
+                    "description": "传给 MCP 工具的参数键值对象",
                     "type": "object",
                     "additionalProperties": true
                 },
                 "name": {
+                    "description": "待测试调用的 MCP 工具名",
                     "type": "string"
                 }
             }
@@ -10708,13 +12828,20 @@
                 "name"
             ],
             "properties": {
+                "category": {
+                    "description": "工具分类：dev（默认，开发向）或 business（业务向）",
+                    "type": "string"
+                },
                 "description": {
+                    "description": "MCP 工具功能说明（供大模型判断是否调用）",
                     "type": "string"
                 },
                 "name": {
+                    "description": "MCP 工具英文标识名（唯一，建议 snake_case）",
                     "type": "string"
                 },
                 "params": {
+                    "description": "工具入参定义列表",
                     "type": "array",
                     "items": {
                         "type": "object",
@@ -10725,25 +12852,30 @@
                         ],
                         "properties": {
                             "default": {
+                                "description": "默认值字符串",
                                 "type": "string"
                             },
                             "description": {
+                                "description": "入参说明",
                                 "type": "string"
                             },
                             "name": {
+                                "description": "入参字段名",
                                 "type": "string"
                             },
                             "required": {
+                                "description": "是否必填",
                                 "type": "boolean"
                             },
                             "type": {
-                                "description": "string, number, boolean, object, array",
+                                "description": "入参类型：string / number / boolean / object / array",
                                 "type": "string"
                             }
                         }
                     }
                 },
                 "response": {
+                    "description": "工具响应格式定义列表",
                     "type": "array",
                     "items": {
                         "type": "object",
@@ -10752,7 +12884,7 @@
                         ],
                         "properties": {
                             "type": {
-                                "description": "text, image",
+                                "description": "响应内容类型：text / image",
                                 "type": "string"
                             }
                         }
@@ -10764,10 +12896,11 @@
             "type": "object",
             "properties": {
                 "authorityId": {
-                    "description": "权限id",
+                    "description": "角色ID",
                     "type": "integer"
                 },
                 "casbinInfos": {
+                    "description": "角色拥有的接口权限规则列表（全量覆盖）",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/request.CasbinInfo"
@@ -10837,20 +12970,32 @@
                 }
             }
         },
+        "request.CreateSsoTicketReq": {
+            "type": "object",
+            "properties": {
+                "scene": {
+                    "description": "可选：\"\" / \"instant\"（45 秒）；\"install_handoff\"（15 分钟、仅限 harness 通道、源会话有效期内可用）",
+                    "type": "string"
+                }
+            }
+        },
         "request.CreateSysApiTokenReq": {
             "type": "object",
             "properties": {
                 "authorityId": {
+                    "description": "绑定角色ID",
                     "type": "integer"
                 },
                 "days": {
-                    "description": "-1为永久, 其他为天数",
+                    "description": "有效期天数（单位：天；-1=永久有效）",
                     "type": "integer"
                 },
                 "remark": {
+                    "description": "令牌用途备注",
                     "type": "string"
                 },
                 "userId": {
+                    "description": "归属用户ID",
                     "type": "integer"
                 }
             }
@@ -10859,23 +13004,53 @@
             "type": "object",
             "properties": {
                 "association": {
-                    "description": "关联关系 1 一对一 2 一对多",
+                    "description": "关联关系：1 一对一，2 一对多",
                     "type": "integer"
                 },
                 "dbName": {
+                    "description": "关联表所在数据库名（为空表示默认库）",
                     "type": "string"
                 },
                 "hasDeletedAt": {
+                    "description": "关联表是否包含 deleted_at 软删除列",
                     "type": "boolean"
                 },
                 "label": {
+                    "description": "下拉展示字段列名",
                     "type": "string"
                 },
                 "table": {
+                    "description": "关联表名",
                     "type": "string"
                 },
                 "value": {
+                    "description": "关联值字段列名",
                     "type": "string"
+                }
+            }
+        },
+        "request.DownloadOnlineSkillReq": {
+            "type": "object",
+            "required": [
+                "id",
+                "tool",
+                "version"
+            ],
+            "properties": {
+                "id": {
+                    "description": "在线技能市场技能ID（必填）",
+                    "type": "integer",
+                    "example": 1
+                },
+                "tool": {
+                    "description": "目标 AI 编码工具标识（必填）",
+                    "type": "string",
+                    "example": "cursor"
+                },
+                "version": {
+                    "description": "在线技能版本号（必填）",
+                    "type": "string",
+                    "example": "1.0.0"
                 }
             }
         },
@@ -10883,6 +13058,7 @@
             "type": "object",
             "properties": {
                 "classId": {
+                    "description": "附件分类ID，不传或传0时查询全部分类",
                     "type": "integer"
                 },
                 "keyword": {
@@ -10896,6 +13072,22 @@
                 "pageSize": {
                     "description": "每页大小",
                     "type": "integer"
+                }
+            }
+        },
+        "request.ExchangeSsoTicketReq": {
+            "type": "object",
+            "required": [
+                "ticket"
+            ],
+            "properties": {
+                "clientType": {
+                    "description": "登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）",
+                    "type": "string"
+                },
+                "ticket": {
+                    "description": "一次性登录票据",
+                    "type": "string"
                 }
             }
         },
@@ -10963,10 +13155,11 @@
             "type": "object",
             "properties": {
                 "desc": {
-                    "description": "排序方式:升序false(默认)|降序true",
+                    "description": "排序方式：false=升序（默认），true=降序",
                     "type": "boolean"
                 },
                 "email": {
+                    "description": "按邮箱模糊筛选",
                     "type": "string"
                 },
                 "keyword": {
@@ -10974,10 +13167,11 @@
                     "type": "string"
                 },
                 "nickName": {
+                    "description": "按用户昵称模糊筛选",
                     "type": "string"
                 },
                 "orderKey": {
-                    "description": "排序",
+                    "description": "排序字段名",
                     "type": "string"
                 },
                 "page": {
@@ -10989,9 +13183,11 @@
                     "type": "integer"
                 },
                 "phone": {
+                    "description": "按手机号模糊筛选",
                     "type": "string"
                 },
                 "username": {
+                    "description": "按用户名模糊筛选",
                     "type": "string"
                 }
             }
@@ -11000,6 +13196,7 @@
             "type": "object",
             "properties": {
                 "ids": {
+                    "description": "待操作主键ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
@@ -11060,12 +13257,14 @@
             "type": "object",
             "properties": {
                 "apis": {
+                    "description": "待写入插件初始化代码的API ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
                     }
                 },
                 "plugName": {
+                    "description": "目标插件名",
                     "type": "string"
                 }
             }
@@ -11078,22 +13277,23 @@
             ],
             "properties": {
                 "adminPassword": {
+                    "description": "初始超级管理员密码（必填）",
                     "type": "string"
                 },
                 "dbName": {
-                    "description": "数据库名",
+                    "description": "数据库名（必填）",
                     "type": "string"
                 },
                 "dbPath": {
-                    "description": "sqlite数据库文件路径",
+                    "description": "SQLite 数据库文件目录路径",
                     "type": "string"
                 },
                 "dbType": {
-                    "description": "数据库类型",
+                    "description": "数据库类型：mysql / pgsql / sqlite / mssql",
                     "type": "string"
                 },
                 "host": {
-                    "description": "服务器地址",
+                    "description": "数据库服务器地址",
                     "type": "string"
                 },
                 "password": {
@@ -11105,7 +13305,7 @@
                     "type": "string"
                 },
                 "template": {
-                    "description": "postgresql指定template",
+                    "description": "PostgreSQL 建库指定的 template 名称",
                     "type": "string"
                 },
                 "userName": {
@@ -11118,12 +13318,14 @@
             "type": "object",
             "properties": {
                 "dictionaries": {
+                    "description": "待写入插件初始化代码的字典ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
                     }
                 },
                 "plugName": {
+                    "description": "目标插件名",
                     "type": "string"
                 }
             }
@@ -11132,15 +13334,18 @@
             "type": "object",
             "properties": {
                 "menus": {
+                    "description": "待写入插件初始化代码的菜单ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
                     }
                 },
                 "parentMenu": {
+                    "description": "父级菜单名称或路由名",
                     "type": "string"
                 },
                 "plugName": {
+                    "description": "目标插件名",
                     "type": "string"
                 }
             }
@@ -11154,6 +13359,10 @@
                 },
                 "captchaId": {
                     "description": "验证码ID",
+                    "type": "string"
+                },
+                "clientType": {
+                    "description": "登录端类型（可选：web/harness；留空则读取 X-Client-Type / X-Caller-Source，默认 web）",
                     "type": "string"
                 },
                 "password": {
@@ -11187,40 +13396,49 @@
             "type": "object",
             "properties": {
                 "authorityId": {
+                    "description": "主角色ID",
                     "type": "string",
-                    "example": "int 角色id"
+                    "example": "888"
                 },
                 "authorityIds": {
+                    "description": "关联角色ID列表",
                     "type": "string",
-                    "example": "[]uint 角色id"
+                    "example": "[888]"
                 },
                 "email": {
+                    "description": "电子邮箱",
                     "type": "string",
-                    "example": "电子邮箱"
+                    "example": "admin@example.com"
                 },
                 "enable": {
+                    "description": "用户状态：1=正常启用，2=冻结禁用",
                     "type": "string",
-                    "example": "int 是否启用"
+                    "example": "1"
                 },
                 "headerImg": {
+                    "description": "头像链接",
                     "type": "string",
-                    "example": "头像链接"
+                    "example": "https://example.com/a.png"
                 },
                 "nickName": {
+                    "description": "用户昵称",
                     "type": "string",
-                    "example": "昵称"
+                    "example": "系统管理员"
                 },
                 "passWord": {
+                    "description": "登录密码",
                     "type": "string",
-                    "example": "密码"
+                    "example": "123456"
                 },
                 "phone": {
+                    "description": "手机号码",
                     "type": "string",
-                    "example": "电话号码"
+                    "example": "13800138000"
                 },
                 "userName": {
+                    "description": "登录用户名（唯一）",
                     "type": "string",
-                    "example": "用户名"
+                    "example": "admin"
                 }
             }
         },
@@ -11342,14 +13560,403 @@
             "type": "object",
             "properties": {
                 "authorityIds": {
-                    "description": "角色ID",
+                    "description": "关联角色ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
                     }
                 },
                 "id": {
+                    "description": "目标用户ID",
                     "type": "integer"
+                }
+            }
+        },
+        "request.SkillDeleteRequest": {
+            "type": "object",
+            "properties": {
+                "skill": {
+                    "description": "待删除技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillDetailRequest": {
+            "type": "object",
+            "properties": {
+                "skill": {
+                    "description": "技能目录名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillFileRequest": {
+            "type": "object",
+            "properties": {
+                "fileName": {
+                    "description": "目标文件名",
+                    "type": "string",
+                    "example": "deploy.sh"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillFileSaveRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "description": "文件正文内容",
+                    "type": "string"
+                },
+                "fileName": {
+                    "description": "目标文件名",
+                    "type": "string",
+                    "example": "deploy.sh"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillGlobalConstraintSaveRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "description": "全局规范约束正文",
+                    "type": "string"
+                },
+                "syncTools": {
+                    "description": "可选同步写入的其他 AI 工具标识列表",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillPackageRequest": {
+            "type": "object",
+            "properties": {
+                "skill": {
+                    "description": "待打包下载的技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillReferenceCreateRequest": {
+            "type": "object",
+            "properties": {
+                "fileName": {
+                    "description": "新建参考文档文件名",
+                    "type": "string",
+                    "example": "guide.md"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillResourceCreateRequest": {
+            "type": "object",
+            "properties": {
+                "fileName": {
+                    "description": "新建资源文件名",
+                    "type": "string",
+                    "example": "config.json"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillSaveRequest": {
+            "type": "object",
+            "properties": {
+                "markdown": {
+                    "description": "SKILL.md 正文 Markdown 内容",
+                    "type": "string"
+                },
+                "meta": {
+                    "description": "技能前置元数据（name/description等）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SkillMeta"
+                        }
+                    ]
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "syncTools": {
+                    "description": "可选同步写入的其他 AI 工具标识列表",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillScriptCreateRequest": {
+            "type": "object",
+            "properties": {
+                "fileName": {
+                    "description": "新建脚本文件名",
+                    "type": "string",
+                    "example": "deploy.sh"
+                },
+                "scriptType": {
+                    "description": "脚本类型（如 sh/py/js）",
+                    "type": "string",
+                    "example": "sh"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillTemplateCreateRequest": {
+            "type": "object",
+            "properties": {
+                "fileName": {
+                    "description": "新建模板文件名",
+                    "type": "string",
+                    "example": "crud.tmpl"
+                },
+                "skill": {
+                    "description": "技能名称",
+                    "type": "string",
+                    "example": "gva-crud"
+                },
+                "tool": {
+                    "description": "AI 编码工具标识",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SkillToolRequest": {
+            "type": "object",
+            "properties": {
+                "tool": {
+                    "description": "AI 编码工具标识（如 cursor/claude/codex/trae）",
+                    "type": "string",
+                    "example": "cursor"
+                }
+            }
+        },
+        "request.SysAIWorkflowMarkdownDump": {
+            "type": "object",
+            "properties": {
+                "conversationId": {
+                    "description": "对话ID",
+                    "type": "string"
+                },
+                "currentNodeId": {
+                    "description": "当前所在工作流节点ID",
+                    "type": "string"
+                },
+                "formData": {
+                    "description": "工作流表单数据（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "id": {
+                    "description": "会话ID",
+                    "type": "integer"
+                },
+                "messageId": {
+                    "description": "消息ID",
+                    "type": "string"
+                },
+                "messages": {
+                    "description": "待导出的会话消息列表",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/system.AIWorkflowMessage"
+                    }
+                },
+                "resultData": {
+                    "description": "工作流执行结果数据（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "settings": {
+                    "description": "会话配置参数（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "summary": {
+                    "description": "会话摘要",
+                    "type": "string"
+                },
+                "tab": {
+                    "description": "工作流标签页标识",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "会话标题",
+                    "type": "string"
+                }
+            }
+        },
+        "request.SysAIWorkflowSessionSearch": {
+            "type": "object",
+            "properties": {
+                "keyword": {
+                    "description": "关键字",
+                    "type": "string"
+                },
+                "page": {
+                    "description": "页码",
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "description": "每页大小",
+                    "type": "integer"
+                },
+                "tab": {
+                    "description": "工作流标签页标识过滤，为空时查询全部",
+                    "type": "string"
+                }
+            }
+        },
+        "request.SysAIWorkflowSessionUpsert": {
+            "type": "object",
+            "properties": {
+                "conversationId": {
+                    "description": "远端或本地对话ID",
+                    "type": "string"
+                },
+                "currentNodeId": {
+                    "description": "当前所在工作流节点ID",
+                    "type": "string"
+                },
+                "formData": {
+                    "description": "工作流表单数据（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "id": {
+                    "description": "会话ID（0 表示新建，大于 0 表示更新已有会话）",
+                    "type": "integer"
+                },
+                "messageId": {
+                    "description": "最近一条消息ID",
+                    "type": "string"
+                },
+                "messages": {
+                    "description": "会话历史消息列表",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/system.AIWorkflowMessage"
+                    }
+                },
+                "resultData": {
+                    "description": "工作流执行结果数据（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "settings": {
+                    "description": "会话配置参数（键值对象）",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/common.JSONMap"
+                        }
+                    ]
+                },
+                "summary": {
+                    "description": "会话摘要",
+                    "type": "string"
+                },
+                "tab": {
+                    "description": "工作流标签页标识（区分不同 AI 工作流模式）",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "会话标题",
+                    "type": "string"
                 }
             }
         },
@@ -11361,6 +13968,7 @@
                     "type": "integer"
                 },
                 "authorityId": {
+                    "description": "令牌生效的角色ID",
                     "type": "integer"
                 },
                 "createdAt": {
@@ -11368,6 +13976,7 @@
                     "type": "string"
                 },
                 "expiresAt": {
+                    "description": "令牌过期时间（RFC3339）",
                     "type": "string"
                 },
                 "keyword": {
@@ -11383,12 +13992,15 @@
                     "type": "integer"
                 },
                 "remark": {
+                    "description": "令牌用途备注",
                     "type": "string"
                 },
                 "status": {
+                    "description": "令牌状态筛选：true=有效，false=已失效（不传表示全部）",
                     "type": "boolean"
                 },
                 "token": {
+                    "description": "签发的 API Token 字符串",
                     "type": "string"
                 },
                 "updatedAt": {
@@ -11396,9 +14008,15 @@
                     "type": "string"
                 },
                 "user": {
-                    "$ref": "#/definitions/system.SysUser"
+                    "description": "关联用户信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysUser"
+                        }
+                    ]
                 },
                 "userId": {
+                    "description": "关联用户ID",
                     "type": "integer"
                 }
             }
@@ -11407,12 +14025,15 @@
             "type": "object",
             "properties": {
                 "authorityId": {
+                    "description": "角色ID",
                     "type": "integer"
                 },
                 "menuID": {
+                    "description": "菜单ID",
                     "type": "integer"
                 },
                 "selected": {
+                    "description": "选中的按钮ID列表（保存时全量覆盖该角色在此菜单下的按钮权限）",
                     "type": "array",
                     "items": {
                         "type": "integer"
@@ -11424,18 +14045,22 @@
             "type": "object",
             "properties": {
                 "desc": {
+                    "description": "模板包中文描述",
                     "type": "string",
                     "example": "描述"
                 },
                 "label": {
+                    "description": "模板包展示名称",
                     "type": "string",
                     "example": "展示名"
                 },
                 "packageName": {
+                    "description": "Go 包名（目录名，英文小写）",
                     "type": "string",
                     "example": "包名"
                 },
                 "template": {
+                    "description": "模板类型：package（业务包）或 plugin（插件）",
                     "type": "string",
                     "example": "模版"
                 }
@@ -11487,38 +14112,91 @@
                 }
             }
         },
+        "response.AIWorkflowMarkdownDumpResult": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "description": "导出文件所在目录路径",
+                    "type": "string"
+                },
+                "fileName": {
+                    "description": "生成的 Markdown 文件名",
+                    "type": "string"
+                },
+                "filePath": {
+                    "description": "服务器上的绝对文件路径",
+                    "type": "string"
+                },
+                "relativePath": {
+                    "description": "相对项目根目录的路径",
+                    "type": "string"
+                }
+            }
+        },
         "response.CallerCapabilityCatalog": {
             "type": "object",
             "properties": {
                 "catalogVersion": {
+                    "description": "能力目录版本号",
                     "type": "string"
                 },
                 "commands": {
+                    "description": "当前用户被授权调用的接口命令清单",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/response.CallerCapabilityCommand"
                     }
                 },
                 "connection": {
-                    "$ref": "#/definitions/response.CallerCapabilityConnection"
+                    "description": "MCP 连接配置信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/response.CallerCapabilityConnection"
+                        }
+                    ]
                 },
                 "edition": {
+                    "description": "服务端版本形态：community=开源版，licensed=授权版",
                     "type": "string"
                 },
                 "features": {
-                    "$ref": "#/definitions/response.CallerCapabilityFeatures"
+                    "description": "服务端支持的企业特性开关集合",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/response.CallerCapabilityFeatures"
+                        }
+                    ]
                 },
                 "modules": {
+                    "description": "当前用户可见的业务模块概览列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/response.CallerCapabilityModule"
                     }
                 },
                 "permissionVersion": {
+                    "description": "当前用户权限版本号",
                     "type": "string"
                 },
+                "serverVersion": {
+                    "description": "GVA 服务端语义化版本号",
+                    "type": "string"
+                },
+                "staticToolPolicy": {
+                    "description": "静态内置 MCP 工具策略配置",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/config.MCPStaticToolPolicy"
+                        }
+                    ]
+                },
                 "user": {
-                    "$ref": "#/definitions/response.CallerCapabilityUser"
+                    "description": "当前调用者身份与权限摘要",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/response.CallerCapabilityUser"
+                        }
+                    ]
                 }
             }
         },
@@ -11526,64 +14204,82 @@
             "type": "object",
             "properties": {
                 "apiGroup": {
+                    "description": "所属业务模块分组",
                     "type": "string"
                 },
                 "apiId": {
+                    "description": "对应的 sys_apis 主键ID",
                     "type": "integer"
                 },
                 "commandName": {
+                    "description": "MCP 调用命令名（唯一标识）",
                     "type": "string"
                 },
                 "contentType": {
+                    "description": "请求体媒体类型（如 application/json）",
                     "type": "string"
                 },
                 "description": {
+                    "description": "接口详细口径与使用说明",
                     "type": "string"
                 },
                 "destructive": {
+                    "description": "是否破坏性操作（如删除/清空）",
                     "type": "boolean"
                 },
                 "exampleParams": {
+                    "description": "可直接参考的调用参数示例",
                     "type": "object",
                     "additionalProperties": {}
                 },
                 "idempotent": {
+                    "description": "是否幂等操作",
                     "type": "boolean"
                 },
                 "method": {
+                    "description": "HTTP 请求方法（GET/POST/PUT/DELETE）",
                     "type": "string"
                 },
                 "openWorld": {
+                    "description": "是否访问外部网络/第三方系统",
                     "type": "boolean"
                 },
                 "parameters": {
+                    "description": "接口参数结构列表（includeSchemas=true 时返回）",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/response.McpManifestParameter"
                     }
                 },
                 "path": {
+                    "description": "接口路由路径",
                     "type": "string"
                 },
                 "readOnly": {
+                    "description": "是否纯只读查询接口",
                     "type": "boolean"
                 },
                 "requiresApproval": {
+                    "description": "调用前是否需人工审批确认",
                     "type": "boolean"
                 },
                 "response": {
+                    "description": "响应字段说明列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/response.McpManifestResponseField"
                     }
                 },
                 "riskLevel": {
+                    "description": "风险等级：low=低风险，medium=中风险，high=高风险",
                     "type": "string"
                 },
                 "summary": {
+                    "description": "接口简要功能说明",
                     "type": "string"
                 },
                 "title": {
+                    "description": "接口可读标题",
                     "type": "string"
                 }
             }
@@ -11592,12 +14288,15 @@
             "type": "object",
             "properties": {
                 "authHeader": {
+                    "description": "认证请求头名称（默认 x-token）",
                     "type": "string"
                 },
                 "mcpUrl": {
+                    "description": "MCP 服务连接地址",
                     "type": "string"
                 },
                 "transport": {
+                    "description": "MCP 传输协议（如 streamable-http）",
                     "type": "string"
                 }
             }
@@ -11606,15 +14305,19 @@
             "type": "object",
             "properties": {
                 "dataScope": {
+                    "description": "是否支持行级数据权限隔离",
                     "type": "boolean"
                 },
                 "managedConfig": {
+                    "description": "是否支持企业托管 LLM 与群体配置下发",
                     "type": "boolean"
                 },
                 "multiRole": {
+                    "description": "是否支持多角色权限并集",
                     "type": "boolean"
                 },
                 "ssoTicket": {
+                    "description": "是否支持外部浏览器一次性免登票据",
                     "type": "boolean"
                 }
             }
@@ -11623,18 +14326,23 @@
             "type": "object",
             "properties": {
                 "apiCount": {
+                    "description": "模块下已授权接口总数",
                     "type": "integer"
                 },
                 "label": {
+                    "description": "业务模块展示名称",
                     "type": "string"
                 },
                 "name": {
+                    "description": "业务模块分组名",
                     "type": "string"
                 },
                 "readOnlyCount": {
+                    "description": "模块下只读查询接口数",
                     "type": "integer"
                 },
                 "writeCount": {
+                    "description": "模块下写操作接口数",
                     "type": "integer"
                 }
             }
@@ -11643,24 +14351,34 @@
             "type": "object",
             "properties": {
                 "authorityIds": {
+                    "description": "当前生效的角色ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
                     }
                 },
                 "canRestartMcp": {
+                    "description": "是否具备重启 MCP 服务权限",
+                    "type": "boolean"
+                },
+                "canStartMcp": {
+                    "description": "是否具备启动 MCP 服务权限",
                     "type": "boolean"
                 },
                 "id": {
+                    "description": "当前登录用户ID",
                     "type": "integer"
                 },
                 "isAdmin": {
+                    "description": "是否管理员角色",
                     "type": "boolean"
                 },
                 "multiRole": {
+                    "description": "是否开启多角色权限并集",
                     "type": "boolean"
                 },
                 "username": {
+                    "description": "当前登录用户名",
                     "type": "string"
                 }
             }
@@ -11686,7 +14404,12 @@
             "type": "object",
             "properties": {
                 "customer": {
-                    "$ref": "#/definitions/example.ExaCustomer"
+                    "description": "客户详情对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/example.ExaCustomer"
+                        }
+                    ]
                 }
             }
         },
@@ -11694,7 +14417,12 @@
             "type": "object",
             "properties": {
                 "file": {
-                    "$ref": "#/definitions/example.ExaFileUploadAndDownload"
+                    "description": "上传完成后的文件记录对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/example.ExaFileUploadAndDownload"
+                        }
+                    ]
                 }
             }
         },
@@ -11702,6 +14430,7 @@
             "type": "object",
             "properties": {
                 "filePath": {
+                    "description": "合并完成后的文件存储路径",
                     "type": "string"
                 }
             }
@@ -11710,7 +14439,12 @@
             "type": "object",
             "properties": {
                 "file": {
-                    "$ref": "#/definitions/example.ExaFile"
+                    "description": "断点续传文件及已上传切片信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/example.ExaFile"
+                        }
+                    ]
                 }
             }
         },
@@ -11718,51 +14452,72 @@
             "type": "object",
             "properties": {
                 "expiresAt": {
+                    "description": "令牌过期时间戳（单位：毫秒）",
                     "type": "integer"
                 },
                 "token": {
+                    "description": "JWT 认证令牌",
                     "type": "string"
                 },
                 "user": {
-                    "$ref": "#/definitions/system.SysUser"
+                    "description": "登录成功的用户信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysUser"
+                        }
+                    ]
                 }
             }
         },
         "response.McpManifestParameter": {
             "type": "object",
             "properties": {
-                "default": {},
+                "default": {
+                    "description": "默认值"
+                },
                 "description": {
+                    "description": "参数业务含义说明",
                     "type": "string"
                 },
                 "enum": {
+                    "description": "允许的枚举值列表",
                     "type": "array",
                     "items": {}
                 },
-                "example": {},
+                "example": {
+                    "description": "示例值"
+                },
                 "field": {
+                    "description": "对应接口入参字段名",
                     "type": "string"
                 },
                 "flag": {
+                    "description": "CLI 命令行参数标志名",
                     "type": "string"
                 },
                 "format": {
+                    "description": "数据格式（如 date-time/uuid）",
                     "type": "string"
                 },
                 "location": {
+                    "description": "参数位置（query/body/path/header/formData）",
                     "type": "string"
                 },
                 "name": {
+                    "description": "参数名称",
                     "type": "string"
                 },
                 "required": {
+                    "description": "是否必填",
                     "type": "boolean"
                 },
                 "schema": {
+                    "description": "嵌套对象或数组 JSON Schema 定义",
                     "type": "object",
                     "additionalProperties": {}
                 },
                 "type": {
+                    "description": "参数数据类型（string/integer/boolean/object/array）",
                     "type": "string"
                 }
             }
@@ -11771,9 +14526,11 @@
             "type": "object",
             "properties": {
                 "description": {
+                    "description": "响应字段业务说明",
                     "type": "string"
                 },
                 "name": {
+                    "description": "响应字段名称",
                     "type": "string"
                 }
             }
@@ -11781,14 +14538,19 @@
         "response.PageResult": {
             "type": "object",
             "properties": {
-                "list": {},
+                "list": {
+                    "description": "当前页数据列表"
+                },
                 "page": {
+                    "description": "当前页码（从1开始）",
                     "type": "integer"
                 },
                 "pageSize": {
+                    "description": "每页条数",
                     "type": "integer"
                 },
                 "total": {
+                    "description": "总记录数",
                     "type": "integer"
                 }
             }
@@ -11797,28 +14559,32 @@
             "type": "object",
             "properties": {
                 "apis": {
+                    "description": "插件内声明的 API 列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysApi"
                     }
                 },
                 "dictionaries": {
+                    "description": "插件内声明的数据字典列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysDictionary"
                     }
                 },
                 "menus": {
+                    "description": "插件内声明的菜单列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysBaseMenu"
                     }
                 },
                 "pluginName": {
+                    "description": "插件名称",
                     "type": "string"
                 },
                 "pluginType": {
-                    "description": "web, server, full",
+                    "description": "插件形态：web（仅前端）/ server（仅后端）/ full（全栈）",
                     "type": "string"
                 }
             }
@@ -11827,6 +14593,7 @@
             "type": "object",
             "properties": {
                 "paths": {
+                    "description": "角色拥有的 Casbin 接口权限路径列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/request.CasbinInfo"
@@ -11838,10 +14605,64 @@
             "type": "object",
             "properties": {
                 "code": {
+                    "description": "业务状态码：0=成功，7=失败",
                     "type": "integer"
                 },
-                "data": {},
+                "data": {
+                    "description": "业务返回数据"
+                },
                 "msg": {
+                    "description": "提示信息",
+                    "type": "string"
+                }
+            }
+        },
+        "response.SsoTicketResponse": {
+            "type": "object",
+            "properties": {
+                "expiresAt": {
+                    "description": "票据过期时间戳（单位：毫秒）",
+                    "type": "integer"
+                },
+                "ticket": {
+                    "description": "一次性免登票据（消费即焚）",
+                    "type": "string"
+                }
+            }
+        },
+        "response.SysAIWorkflowSessionListItem": {
+            "type": "object",
+            "properties": {
+                "CreatedAt": {
+                    "description": "创建时间（RFC3339）",
+                    "type": "string"
+                },
+                "ID": {
+                    "description": "会话主键ID",
+                    "type": "integer"
+                },
+                "UpdatedAt": {
+                    "description": "最后更新时间（RFC3339）",
+                    "type": "string"
+                },
+                "conversationId": {
+                    "description": "对话ID",
+                    "type": "string"
+                },
+                "currentNodeId": {
+                    "description": "当前所在工作流节点ID",
+                    "type": "string"
+                },
+                "summary": {
+                    "description": "会话摘要",
+                    "type": "string"
+                },
+                "tab": {
+                    "description": "工作流标签页标识",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "会话标题",
                     "type": "string"
                 }
             }
@@ -11850,6 +14671,7 @@
             "type": "object",
             "properties": {
                 "apis": {
+                    "description": "API 列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysApi"
@@ -11861,7 +14683,12 @@
             "type": "object",
             "properties": {
                 "api": {
-                    "$ref": "#/definitions/system.SysApi"
+                    "description": "API 详情对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysApi"
+                        }
+                    ]
                 }
             }
         },
@@ -11869,6 +14696,7 @@
             "type": "object",
             "properties": {
                 "selected": {
+                    "description": "当前角色在该菜单下已授权的按钮ID列表",
                     "type": "array",
                     "items": {
                         "type": "integer"
@@ -11880,10 +14708,15 @@
             "type": "object",
             "properties": {
                 "authority": {
-                    "$ref": "#/definitions/system.SysAuthority"
+                    "description": "拷贝生成的新角色对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysAuthority"
+                        }
+                    ]
                 },
                 "oldAuthorityId": {
-                    "description": "旧角色ID",
+                    "description": "被拷贝的源角色ID",
                     "type": "integer"
                 }
             }
@@ -11892,7 +14725,12 @@
             "type": "object",
             "properties": {
                 "authority": {
-                    "$ref": "#/definitions/system.SysAuthority"
+                    "description": "角色对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysAuthority"
+                        }
+                    ]
                 }
             }
         },
@@ -11900,7 +14738,12 @@
             "type": "object",
             "properties": {
                 "menu": {
-                    "$ref": "#/definitions/system.SysBaseMenu"
+                    "description": "基础菜单详情对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysBaseMenu"
+                        }
+                    ]
                 }
             }
         },
@@ -11908,6 +14751,7 @@
             "type": "object",
             "properties": {
                 "menus": {
+                    "description": "基础菜单列表或菜单树",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysBaseMenu"
@@ -11919,15 +14763,19 @@
             "type": "object",
             "properties": {
                 "captchaId": {
+                    "description": "验证码唯一ID，登录提交时回传",
                     "type": "string"
                 },
                 "captchaLength": {
+                    "description": "验证码字符长度",
                     "type": "integer"
                 },
                 "openCaptcha": {
+                    "description": "当前客户端IP是否需要校验验证码（未达防爆破阈值时为 false）",
                     "type": "boolean"
                 },
                 "picPath": {
+                    "description": "Base64 编码的验证码图片 Data URL",
                     "type": "string"
                 }
             }
@@ -11936,7 +14784,12 @@
             "type": "object",
             "properties": {
                 "config": {
-                    "$ref": "#/definitions/config.Server"
+                    "description": "当前系统服务端配置对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/config.Server"
+                        }
+                    ]
                 }
             }
         },
@@ -11944,6 +14797,7 @@
             "type": "object",
             "properties": {
                 "menus": {
+                    "description": "当前角色可见的动态路由菜单树",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysMenu"
@@ -11955,12 +14809,14 @@
             "type": "object",
             "properties": {
                 "deleteApis": {
+                    "description": "数据库存在但路由已移除的 API 列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysApi"
                     }
                 },
                 "newApis": {
+                    "description": "路由中新增但数据库尚未录入的 API 列表",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/system.SysApi"
@@ -11972,7 +14828,38 @@
             "type": "object",
             "properties": {
                 "user": {
-                    "$ref": "#/definitions/system.SysUser"
+                    "description": "用户详情对象",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysUser"
+                        }
+                    ]
+                }
+            }
+        },
+        "system.AIWorkflowMessage": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "conversationId": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "messageId": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "snapshot": {
+                    "$ref": "#/definitions/common.JSONMap"
                 }
             }
         },
@@ -12066,6 +14953,79 @@
                 }
             }
         },
+        "system.SkillMeta": {
+            "type": "object",
+            "properties": {
+                "agent": {
+                    "type": "string"
+                },
+                "allowedTools": {
+                    "type": "string"
+                },
+                "context": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "system.SysAIWorkflowSession": {
+            "type": "object",
+            "properties": {
+                "ID": {
+                    "description": "主键ID",
+                    "type": "integer"
+                },
+                "conversationId": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "description": "创建时间",
+                    "type": "string"
+                },
+                "currentNodeId": {
+                    "type": "string"
+                },
+                "formData": {
+                    "$ref": "#/definitions/common.JSONMap"
+                },
+                "messageId": {
+                    "type": "string"
+                },
+                "messages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/system.AIWorkflowMessage"
+                    }
+                },
+                "resultData": {
+                    "$ref": "#/definitions/common.JSONMap"
+                },
+                "settings": {
+                    "$ref": "#/definitions/common.JSONMap"
+                },
+                "summary": {
+                    "type": "string"
+                },
+                "tab": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "description": "更新时间",
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "integer"
+                }
+            }
+        },
         "system.SysApi": {
             "type": "object",
             "properties": {
@@ -12107,6 +15067,7 @@
                     "type": "integer"
                 },
                 "authorityId": {
+                    "description": "令牌生效的角色ID",
                     "type": "integer"
                 },
                 "createdAt": {
@@ -12114,16 +15075,19 @@
                     "type": "string"
                 },
                 "expiresAt": {
+                    "description": "令牌过期时间（RFC3339）",
                     "type": "string"
                 },
                 "remark": {
+                    "description": "令牌用途备注",
                     "type": "string"
                 },
                 "status": {
-                    "description": "true有效 false无效",
+                    "description": "令牌状态：true 有效，false 已作废",
                     "type": "boolean"
                 },
                 "token": {
+                    "description": "签发的 API Token 字符串",
                     "type": "string"
                 },
                 "updatedAt": {
@@ -12131,9 +15095,15 @@
                     "type": "string"
                 },
                 "user": {
-                    "$ref": "#/definitions/system.SysUser"
+                    "description": "关联用户信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/system.SysUser"
+                        }
+                    ]
                 },
                 "userId": {
+                    "description": "关联用户ID",
                     "type": "integer"
                 }
             }

@@ -277,12 +277,13 @@ func (sysExportTemplateApi *SysExportTemplateApi) ExportExcel(c *gin.Context) {
 	response.OkWithData(exportUrl, c)
 }
 
-// ExportExcelByToken 导出表格
-// @Tags ExportExcelByToken
-// @Summary 导出表格
-// @Security ApiKeyAuth
-// @accept application/json
-// @Produce application/json
+// ExportExcelByToken 通过一次性导出令牌下载Excel文件
+// @Tags SysExportTemplate
+// @Summary 通过一次性导出令牌下载Excel文件
+// @Description 公开下载接口：凭 exportExcel 接口签发的一次性 token 参数直接下载生成的 Excel 文件（用完即焚）。
+// @Produce application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+// @Param token query string true "一次性导出令牌"
+// @Success 200 {file} binary "Excel文件内容"
 // @Router /sysExportTemplate/exportExcelByToken [get]
 func (sysExportTemplateApi *SysExportTemplateApi) ExportExcelByToken(c *gin.Context) {
 	token := c.Query("token")
@@ -366,12 +367,13 @@ func (sysExportTemplateApi *SysExportTemplateApi) ExportTemplate(c *gin.Context)
 	response.OkWithData(exportUrl, c)
 }
 
-// ExportTemplateByToken 通过token导出表格模板
-// @Tags ExportTemplateByToken
-// @Summary 通过token导出表格模板
-// @Security ApiKeyAuth
-// @accept application/json
-// @Produce application/json
+// ExportTemplateByToken 通过一次性导出令牌下载导入模板Excel
+// @Tags SysExportTemplate
+// @Summary 通过一次性导出令牌下载导入模板Excel
+// @Description 公开下载接口：凭 exportTemplate 接口签发的一次性 token 参数下载空表头导入模板（用完即焚）。
+// @Produce application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+// @Param token query string true "一次性模板导出令牌"
+// @Success 200 {file} binary "Excel模板文件内容"
 // @Router /sysExportTemplate/exportTemplateByToken [get]
 func (sysExportTemplateApi *SysExportTemplateApi) ExportTemplateByToken(c *gin.Context) {
 	token := c.Query("token")

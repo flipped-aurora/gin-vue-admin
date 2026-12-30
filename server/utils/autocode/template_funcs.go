@@ -556,7 +556,7 @@ func GenerateFormItem(field systemReq.AutoCodeField) string {
 				field.FieldJson, field.Clearable, field.FieldDesc)
 
 		case "time.Time":
-			result += fmt.Sprintf(`    <el-date-picker v-model="formData.%s" type="date" style="width:100%%" placeholder="选择日期" :clearable="%v" />
+			result += fmt.Sprintf(`    <el-date-picker v-model="formData.%s" type="datetime" style="width:100%%" placeholder="选择日期时间" :clearable="%v" />
 `,
 				field.FieldJson, field.Clearable)
 

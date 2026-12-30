@@ -214,14 +214,18 @@ func (sysVersionService *SysVersionService) ImportDictionaries(dictionaries []sy
 
 			// 创建新字典
 			newDict := system.SysDictionary{
-				Name:                 dict.Name,
-				Type:                 dict.Type,
-				Status:               dict.Status,
-				Desc:                 dict.Desc,
-				SysDictionaryDetails: dict.SysDictionaryDetails,
+				Name:   dict.Name,
+				Type:   dict.Type,
+				Status: dict.Status,
+				Desc:   dict.Desc,
 			}
 
 			if err := tx.Create(&newDict).Error; err != nil {
+				return err
+			}
+
+			// 递归创建字典详情
+			if err := DictionaryDetailServiceApp.createDetailTree(tx, newDict.ID, nil, dict.SysDictionaryDetails); err != nil {
 				return err
 			}
 		}

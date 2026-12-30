@@ -7,6 +7,7 @@ import (
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
+	"gorm.io/gorm"
 )
 
 //@author: [piexlmax](https://github.com/piexlmax)
@@ -266,6 +267,78 @@ func (dictionaryDetailService *DictionaryDetailService) loadChildren(detail *sys
 	}
 
 	detail.Children = children
+	return nil
+}
+
+// BuildDetailTree 根据ID和ParentID将平铺的字典详情组装为树形结构，找不到父级的详情作为顶级项
+func (dictionaryDetailService *DictionaryDetailService) BuildDetailTree(details []system.SysDictionaryDetail) []system.SysDictionaryDetail {
+	ids := make(map[uint]bool, len(details))
+	for _, detail := range details {
+		if detail.ID != 0 {
+			ids[detail.ID] = true
+		}
+	}
+
+	var roots []int
+	children := make(map[uint][]int)
+	for i, detail := range details {
+		if detail.ParentID != nil && ids[*detail.ParentID] {
+			children[*detail.ParentID] = append(children[*detail.ParentID], i)
+		} else {
+			roots = append(roots, i)
+		}
+	}
+
+	visited := make([]bool, len(details))
+	var build func(indexes []int) []system.SysDictionaryDetail
+	build = func(indexes []int) []system.SysDictionaryDetail {
+		var tree []system.SysDictionaryDetail
+		for _, i := range indexes {
+			if visited[i] {
+				continue
+			}
+			visited[i] = true
+			detail := details[i]
+			detail.Children = append(detail.Children, build(children[detail.ID])...)
+			tree = append(tree, detail)
+		}
+		return tree
+	}
+
+	tree := build(roots)
+	// 导入的数据可能存在循环引用，将其断开后作为顶级项保留，避免丢失数据
+	for i := range details {
+		tree = append(tree, build([]int{i})...)
+	}
+	return tree
+}
+
+// createDetailTree 递归创建字典详情，并根据新的父级重新计算层级和路径
+func (dictionaryDetailService *DictionaryDetailService) createDetailTree(tx *gorm.DB, dictionaryID uint, parent *system.SysDictionaryDetail, details []system.SysDictionaryDetail) error {
+	for _, detail := range details {
+		newDetail := system.SysDictionaryDetail{
+			Label:           detail.Label,
+			Value:           detail.Value,
+			Extend:          detail.Extend,
+			Status:          detail.Status,
+			Sort:            detail.Sort,
+			SysDictionaryID: int(dictionaryID),
+		}
+		if parent != nil {
+			newDetail.ParentID = &parent.ID
+			newDetail.Level = parent.Level + 1
+			newDetail.Path = strconv.Itoa(int(parent.ID))
+			if parent.Path != "" {
+				newDetail.Path = parent.Path + "," + newDetail.Path
+			}
+		}
+		if err := tx.Create(&newDetail).Error; err != nil {
+			return err
+		}
+		if err := dictionaryDetailService.createDetailTree(tx, dictionaryID, &newDetail, detail.Children); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

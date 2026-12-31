@@ -240,6 +240,15 @@ func (sysExportTemplateService *SysExportTemplateService) ExportExcel(templateID
 				}
 
 				if value != "" {
+					if condition.Operator == "IN" || condition.Operator == "NOT IN" {
+						// 多个值以逗号分隔，与 PreviewSQL 的解析规则一致
+						parts := strings.Split(value, ",")
+						for i := range parts {
+							parts[i] = strings.TrimSpace(parts[i])
+						}
+						db = db.Where(sql, parts)
+						continue
+					}
 					if condition.Operator == "LIKE" {
 						value = "%" + value + "%"
 					}

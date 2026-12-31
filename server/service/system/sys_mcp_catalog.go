@@ -288,6 +288,17 @@ func (s *McpCatalogService) GetCallerCapabilities(ctx context.Context, caller Mc
 		}
 	}
 
+	appendOpenDynamicCapabilities(
+		ctx,
+		caller,
+		authorityIDs,
+		includeSchemas,
+		usedNames,
+		modulesMap,
+		&commands,
+		&digestParts,
+	)
+
 	sort.Slice(commands, func(i, j int) bool {
 		if commands[i].ApiGroup != commands[j].ApiGroup {
 			return commands[i].ApiGroup < commands[j].ApiGroup

@@ -7,8 +7,13 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/config"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	pluginv2 "github.com/flipped-aurora/gin-vue-admin/server/utils/plugin/v2"
 	mcpServer "github.com/mark3labs/mcp-go/server"
 )
+
+func init() {
+	pluginv2.RegisterDynamicCapabilityInvalidator("mcp-capability-cache", ClearCapabilityCache)
+}
 
 func NewMCPServer() *mcpServer.MCPServer {
 	cfg := global.GVA_CONFIG.MCP

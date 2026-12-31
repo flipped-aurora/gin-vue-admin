@@ -39,6 +39,10 @@
 - 预留扩展点
 - 与主系统保持一致的风格与约定
 
+## 动态能力目录扩展点（接入 MCP / Harness）
+
+当插件提供**运行时动态生成**的业务能力（如动态实体/无代码表、工作流审批引擎、低代码表单、自定义报表等，接口参数无法在编译期写入 `swagger.json`）时，直接通过开源版与授权版共用的 `server/utils/plugin/v2` 包调用 `RegisterDynamicCapabilityProvider` 与 `NotifyDynamicCapabilitiesChanged()` 即可接入能力目录，一份插件代码同时兼容两个版本。完整契约、接入示例与安全护栏见 `aiDoc/modules/mcp-dynamic-capability-provider.md`。
+
 ## 推荐开发流程
 
 1. 先明确插件边界与数据模型

@@ -39,10 +39,10 @@ func (i *DBApi) InitDB(c *gin.Context) {
 }
 
 // CheckDB
-// @Tags     CheckDB
-// @Summary  初始化用户数据库
+// @Tags     InitDB
+// @Summary  检查系统数据库是否已完成初始化
 // @Produce  application/json
-// @Success  200  {object}  response.Response{data=map[string]interface{},msg=string}  "初始化用户数据库"
+// @Success  200  {object}  response.Response{data=map[string]interface{},msg=string}  "返回 needInit 布尔标识与提示信息"
 // @Router   /init/checkdb [post]
 func (i *DBApi) CheckDB(c *gin.Context) {
 	var (

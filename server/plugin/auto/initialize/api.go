@@ -23,6 +23,8 @@ func Api(ctx context.Context) {
 		{Path: "/autoCode/mcpList", Description: "获取 MCP 工具列表", ApiGroup: "代码生成器", Method: "POST"},
 		{Path: "/autoCode/mcpRoutes", Description: "获取 MCP 路由", ApiGroup: "代码生成器", Method: "POST"},
 		{Path: "/autoCode/mcpTest", Description: "测试 MCP 调用", ApiGroup: "代码生成器", Method: "POST"},
+		{Path: "/autoCode/mcpStaticTools", Description: "获取 MCP 静态工具策略总览", ApiGroup: "代码生成器", Method: "POST"},
+		{Path: "/autoCode/mcpStaticToolsPolicy", Description: "更新 MCP 静态工具运行时策略", ApiGroup: "代码生成器", Method: "POST"},
 		{Path: "/autoCode/pubPlug", Description: "打包插件", ApiGroup: "代码生成器", Method: "POST"},
 		{Path: "/autoCode/installPlugin", Description: "安装插件", ApiGroup: "代码生成器", Method: "POST"},
 		{Path: "/autoCode/removePlugin", Description: "移除插件", ApiGroup: "代码生成器", Method: "POST"},

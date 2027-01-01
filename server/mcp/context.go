@@ -10,11 +10,36 @@ import (
 
 type mcpContextKey string
 
-const authTokenContextKey mcpContextKey = "mcp-auth-token"
+const (
+	authTokenContextKey          mcpContextKey = "mcp-auth-token"
+	capabilitySnapshotContextKey mcpContextKey = "mcp-capability-snapshot"
+)
 
 func WithHTTPRequestContext(ctx context.Context, r *http.Request) context.Context {
-	token := extractIncomingAuthToken(r.Header)
-	return context.WithValue(ctx, authTokenContextKey, token)
+	if authTokenFromContext(ctx) == "" {
+		token := extractIncomingAuthToken(r.Header)
+		ctx = context.WithValue(ctx, authTokenContextKey, token)
+	}
+	if snap := capabilitySnapshotFromContext(r.Context()); snap != nil && capabilitySnapshotFromContext(ctx) == nil {
+		ctx = withCapabilitySnapshot(ctx, snap)
+	}
+	return ctx
+}
+
+func withAuthToken(ctx context.Context, token string) context.Context {
+	return context.WithValue(ctx, authTokenContextKey, strings.TrimSpace(token))
+}
+
+func withCapabilitySnapshot(ctx context.Context, snap *callerCapabilitySnapshot) context.Context {
+	return context.WithValue(ctx, capabilitySnapshotContextKey, snap)
+}
+
+func capabilitySnapshotFromContext(ctx context.Context) *callerCapabilitySnapshot {
+	if ctx == nil {
+		return nil
+	}
+	snap, _ := ctx.Value(capabilitySnapshotContextKey).(*callerCapabilitySnapshot)
+	return snap
 }
 
 func configuredAuthHeader() string {
@@ -57,7 +82,10 @@ func extractIncomingAuthToken(headers http.Header) string {
 			continue
 		}
 		if key == "authorization" {
-			return strings.TrimSpace(strings.TrimPrefix(value, "Bearer "))
+			if len(value) >= 7 && strings.EqualFold(value[:7], "Bearer ") {
+				return strings.TrimSpace(value[7:])
+			}
+			return value
 		}
 		return value
 	}

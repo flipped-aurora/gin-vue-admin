@@ -6,7 +6,13 @@ import (
 )
 
 func init() {
-	RegisterTool(&{{.Name | title}}{})
+	{{- if eq .Category "business"}}
+	RegisterTool(&{{.Name | title}}{}, WithToolCategory(ToolCategoryBusiness))
+	{{- else}}
+	// 默认归类为开发向工具（ToolCategoryDev），仅在显式 dev/test 环境且开启 expose_dev_tools 时暴露。
+	// 如需在生产环境作为业务静态工具使用，可改为 WithToolCategory(ToolCategoryBusiness) 并按需配合 WithToolAuthorityIDs(...)。
+	RegisterTool(&{{.Name | title}}{}, WithToolCategory(ToolCategoryDev))
+	{{- end}}
 }
 
 type {{.Name | title}} struct {

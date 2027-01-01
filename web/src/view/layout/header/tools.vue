@@ -20,6 +20,21 @@
       </el-dropdown>
     </el-tooltip>
 
+    <el-tooltip
+      effect="dark"
+      content="连接 GVA Harness 桌面端"
+      placement="bottom"
+    >
+      <span
+        class="w-8 h-8 p-2 rounded-full flex items-center justify-center shadow border border-gray-200 dark:border-gray-600 cursor-pointer border-solid"
+        @click="desktopConnectVisible = true"
+      >
+        <el-icon>
+          <Monitor />
+        </el-icon>
+      </span>
+    </el-tooltip>
+
     <el-tooltip class="" effect="dark" content="搜索" placement="bottom">
         <span class="w-8 h-8 p-2 rounded-full flex items-center justify-center shadow border border-gray-200 dark:border-gray-600 cursor-pointer border-solid">
         <el-icon
@@ -78,6 +93,7 @@
 
     <gva-setting v-model:drawer="showSettingDrawer"></gva-setting>
     <command-menu ref="command" />
+    <HarnessConnectDialog v-model="desktopConnectVisible" />
   </div>
 </template>
 
@@ -87,12 +103,14 @@
   import { ref } from 'vue'
   import { emitter } from '@/utils/bus.js'
   import CommandMenu from '@/components/commandMenu/index.vue'
+  import HarnessConnectDialog from '@/components/harnessConnect/index.vue'
   import { toDoc } from '@/utils/doc'
   import { isDev } from '@/utils/env.js'
 
   const appStore = useAppStore()
   const showSettingDrawer = ref(false)
   const showRefreshAnmite = ref(false)
+  const desktopConnectVisible = ref(false)
   const toggleRefresh = () => {
     showRefreshAnmite.value = true
     emitter.emit('reload')

@@ -7,15 +7,15 @@ import (
 )
 
 type InitDB struct {
-	AdminPassword string `json:"adminPassword" binding:"required"`
-	DBType        string `json:"dbType"`                    // 数据库类型
-	Host          string `json:"host"`                      // 服务器地址
-	Port          string `json:"port"`                      // 数据库连接端口
-	UserName      string `json:"userName"`                  // 数据库用户名
-	Password      string `json:"password"`                  // 数据库密码
-	DBName        string `json:"dbName" binding:"required"` // 数据库名
-	DBPath        string `json:"dbPath"`                    // sqlite数据库文件路径
-	Template      string `json:"template"`                  // postgresql指定template
+	AdminPassword string `json:"adminPassword" binding:"required"` // 初始超级管理员密码（必填）
+	DBType        string `json:"dbType"`                           // 数据库类型：mysql / pgsql / sqlite / mssql
+	Host          string `json:"host"`                             // 数据库服务器地址
+	Port          string `json:"port"`                             // 数据库连接端口
+	UserName      string `json:"userName"`                         // 数据库用户名
+	Password      string `json:"password"`                         // 数据库密码
+	DBName        string `json:"dbName" binding:"required"`        // 数据库名（必填）
+	DBPath        string `json:"dbPath"`                           // SQLite 数据库文件目录路径
+	Template      string `json:"template"`                         // PostgreSQL 建库指定的 template 名称
 }
 
 // MysqlEmptyDsn msyql 空数据库 建库链接

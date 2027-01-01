@@ -19,7 +19,9 @@ type FileUploadAndDownloadApi struct{}
 // @Security  ApiKeyAuth
 // @accept    multipart/form-data
 // @Produce   application/json
-// @Param     file  formData  file                                                           true  "上传文件示例"
+// @Param     file     formData  file    true   "上传文件"
+// @Param     noSave   query     string  false  "是否不保存记录（1为不保存，默认0）"
+// @Param     classId  formData  string  false  "附件分类ID（默认0）"
 // @Success   200   {object}  response.Response{data=exampleRes.ExaFileResponse,msg=string}  "上传文件示例,返回包括文件详情"
 // @Router    /fileUploadAndDownload/upload [post]
 func (b *FileUploadAndDownloadApi) UploadFile(c *gin.Context) {
@@ -41,7 +43,15 @@ func (b *FileUploadAndDownloadApi) UploadFile(c *gin.Context) {
 	response.OkWithDetailed(exampleRes.ExaFileResponse{File: file}, "上传成功", c)
 }
 
-// EditFileName 编辑文件名或者备注
+// EditFileName
+// @Tags      ExaFileUploadAndDownload
+// @Summary   编辑媒体库文件名称或备注
+// @Security  ApiKeyAuth
+// @accept    application/json
+// @Produce   application/json
+// @Param     data  body      example.ExaFileUploadAndDownload  true  "文件ID与更新后的名称/备注"
+// @Success   200   {object}  response.Response{msg=string}     "编辑成功"
+// @Router    /fileUploadAndDownload/editFileName [post]
 func (b *FileUploadAndDownloadApi) EditFileName(c *gin.Context) {
 	var file example.ExaFileUploadAndDownload
 	err := c.ShouldBindJSON(&file)
@@ -88,7 +98,7 @@ func (b *FileUploadAndDownloadApi) DeleteFile(c *gin.Context) {
 // @accept    application/json
 // @Produce   application/json
 // @Param     data  body      request.ExaAttachmentCategorySearch                                        true  "页码, 每页大小, 分类id"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "分页文件列表,返回包括列表,总数,页码,每页数量"
+// @Success   200   {object}  response.Response{data=response.PageResult{list=[]example.ExaFileUploadAndDownload},msg=string}  "分页文件列表,返回包括列表,总数,页码,每页数量"
 // @Router    /fileUploadAndDownload/getFileList [post]
 func (b *FileUploadAndDownloadApi) GetFileList(c *gin.Context) {
 	var pageInfo request.ExaAttachmentCategorySearch

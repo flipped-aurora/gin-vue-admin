@@ -6,6 +6,7 @@ import (
 
 	"github.com/flipped-aurora/gin-vue-admin/server/docs"
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
+	mcpTool "github.com/flipped-aurora/gin-vue-admin/server/mcp"
 	"github.com/flipped-aurora/gin-vue-admin/server/middleware"
 	"github.com/flipped-aurora/gin-vue-admin/server/router"
 	"github.com/gin-gonic/gin"
@@ -35,6 +36,8 @@ func (fs justFilesFilesystem) Open(name string) (http.File, error) {
 
 func Routers() *gin.Engine {
 	Router := gin.New()
+	// 统一在响应头透出 X-GVA-Version / X-GVA-Edition，便于客户端与网关提前探测兼容性
+	Router.Use(middleware.ServerMeta())
 	// 使用自定义的 Recovery 中间件，记录 panic 并入库
 	Router.Use(middleware.GinRecovery(true))
 	if gin.Mode() == gin.DebugMode {
@@ -63,8 +66,10 @@ func Routers() *gin.Engine {
 	// 方便统一添加路由组前缀 多服务器上线使用
 
 	PublicGroup := Router.Group(global.GVA_CONFIG.System.RouterPrefix)
+	AuthedGroup := Router.Group(global.GVA_CONFIG.System.RouterPrefix)
 	PrivateGroup := Router.Group(global.GVA_CONFIG.System.RouterPrefix)
 
+	AuthedGroup.Use(middleware.JWTAuth())
 	PrivateGroup.Use(middleware.JWTAuth()).Use(middleware.CasbinHandler())
 
 	{
@@ -72,10 +77,25 @@ func Routers() *gin.Engine {
 		PublicGroup.GET("/health", func(c *gin.Context) {
 			c.JSON(http.StatusOK, "ok")
 		})
+		// 同主端口挂载 MCP Streamable HTTP 入口（随 RouterPrefix 及任意 Nginx API 反代前缀自动生效）
+		mcpPath := global.GVA_CONFIG.MCP.Path
+		if mcpPath == "" {
+			mcpPath = "/mcp"
+		}
+		if mcpPath[0] != '/' {
+			mcpPath = "/" + mcpPath
+		}
+		embeddedMcpHandler := mcpTool.NewEmbeddedHTTPHandler()
+		PublicGroup.Any(mcpPath, gin.WrapH(embeddedMcpHandler))
+		if mcpPath != "/mcp" {
+			PublicGroup.Any("/mcp", gin.WrapH(embeddedMcpHandler))
+		}
 	}
 	{
 		systemRouter.InitBaseRouter(PublicGroup) // 注册基础功能路由 不做鉴权
 		systemRouter.InitInitRouter(PublicGroup) // 自动初始化相关
+		systemRouter.InitUserSelfRouter(AuthedGroup)
+		systemRouter.InitMcpCatalogRouter(AuthedGroup)
 	}
 
 	{

@@ -37,7 +37,7 @@
 - 保持现有后端分层：`Router -> API -> Service -> Model`
 - `enter.go` 继续作为分组注册与组合入口
 - API 层处理 HTTP 相关逻辑，Service 层不要依赖 `gin.Context`
-- 对外接口的 Swagger 注释必须和真实行为保持一致
+- 对外接口的 Swagger 注释必须和真实行为保持一致，且要写清**接口作用（`@Summary`/`@Description` 说明业务对象、动作、适用口径与模式切换条件）**与**请求/响应每个业务字段的含义（行尾中文注释写清枚举逐值含义、日期格式与区间、金额/计量单位、嵌套对象结构及关键字段 `example`）**；`@Success` 响应必须落到具体类型（列表用 `response.PageResult{list=[]Model}`、详情用具体 model），同一业务域的 `@Tags` 与 `sys_apis.api_group` 保持统一，变更后同步重生成 Swagger 文档（`swag init`）；细则见 `aiDoc/modules/backend-layer-rules.md`
 - 优先沿用 gin-vue-admin 现有模式，不做无关的大改
 
 ### 前后端协作

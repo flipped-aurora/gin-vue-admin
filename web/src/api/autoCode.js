@@ -565,6 +565,22 @@ export const mcpTest = (data) => {
   })
 }
 
+export const mcpStaticTools = () => {
+  return service({
+    url: '/autoCode/mcpStaticTools',
+    method: 'post',
+    donNotShowLoading: true
+  })
+}
+
+export const mcpStaticToolsPolicy = (data) => {
+  return service({
+    url: '/autoCode/mcpStaticToolsPolicy',
+    method: 'post',
+    data
+  })
+}
+
 export const getPluginList = (params) => {
   return service({
     url: '/autoCode/getPluginList',

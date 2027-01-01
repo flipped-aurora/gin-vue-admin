@@ -20,7 +20,6 @@ type AuthorityMenuApi struct{}
 // @Summary   获取用户动态路由
 // @Security  ApiKeyAuth
 // @Produce   application/json
-// @Param     data  body      request.Empty                                                  true  "空"
 // @Success   200   {object}  response.Response{data=systemRes.SysMenusResponse,msg=string}  "获取用户动态路由,返回包括系统菜单详情列表"
 // @Router    /menu/getMenu [post]
 func (a *AuthorityMenuApi) GetMenu(c *gin.Context) {
@@ -38,11 +37,10 @@ func (a *AuthorityMenuApi) GetMenu(c *gin.Context) {
 
 // GetBaseMenuTree
 // @Tags      AuthorityMenu
-// @Summary   获取用户动态路由
+// @Summary   获取基础菜单树
 // @Security  ApiKeyAuth
 // @Produce   application/json
-// @Param     data  body      request.Empty                                                      true  "空"
-// @Success   200   {object}  response.Response{data=systemRes.SysBaseMenusResponse,msg=string}  "获取用户动态路由,返回包括系统菜单列表"
+// @Success   200   {object}  response.Response{data=systemRes.SysBaseMenusResponse,msg=string}  "获取基础菜单树,返回包括系统菜单列表"
 // @Router    /menu/getBaseMenuTree [post]
 func (a *AuthorityMenuApi) GetBaseMenuTree(c *gin.Context) {
 	authority := utils.GetUserAuthorityId(c)
@@ -316,12 +314,11 @@ func (a *AuthorityMenuApi) SetMenuRoles(c *gin.Context) {
 
 // GetMenuList
 // @Tags      Menu
-// @Summary   分页获取基础menu列表
+// @Summary   获取基础menu列表
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      request.PageInfo                                        true  "页码, 每页大小"
-// @Success   200   {object}  response.Response{data=response.PageResult,msg=string}  "分页获取基础menu列表,返回包括列表,总数,页码,每页数量"
+// @Success   200   {object}  response.Response{data=[]system.SysBaseMenu,msg=string}  "获取基础menu列表"
 // @Router    /menu/getMenuList [post]
 func (a *AuthorityMenuApi) GetMenuList(c *gin.Context) {
 	authorityID := utils.GetUserAuthorityId(c)

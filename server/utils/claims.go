@@ -2,6 +2,7 @@ package utils
 
 import (
 	"net"
+	"strings"
 	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
@@ -134,7 +135,28 @@ func GetUserName(c *gin.Context) string {
 	}
 }
 
+// ResolveLoginClientType 从请求体 clientType 或请求头（X-Client-Type / X-Caller-Source）解析登录端通道。
+func ResolveLoginClientType(c *gin.Context, bodyClientType string) string {
+	if strings.TrimSpace(bodyClientType) != "" {
+		return NormalizeLoginClientType(bodyClientType)
+	}
+	if c != nil && c.Request != nil {
+		if v := strings.TrimSpace(c.GetHeader("X-Client-Type")); v != "" {
+			return NormalizeLoginClientType(v)
+		}
+		if v := strings.TrimSpace(c.GetHeader("X-Caller-Source")); v != "" {
+			return NormalizeLoginClientType(v)
+		}
+	}
+	return LoginClientWeb
+}
+
 func LoginToken(user system.Login) (token string, claims systemReq.CustomClaims, err error) {
+	return LoginTokenWithClient(user, LoginClientWeb)
+}
+
+// LoginTokenWithClient 签发登录 token，携带登录端通道标识。
+func LoginTokenWithClient(user system.Login, clientType string) (token string, claims systemReq.CustomClaims, err error) {
 	j := NewJWT()
 	claims = j.CreateClaims(systemReq.BaseClaims{
 		UUID:        user.GetUUID(),
@@ -142,6 +164,7 @@ func LoginToken(user system.Login) (token string, claims systemReq.CustomClaims,
 		NickName:    user.GetNickname(),
 		Username:    user.GetUsername(),
 		AuthorityId: user.GetAuthorityId(),
+		ClientType:  NormalizeLoginClientType(clientType),
 	})
 	token, err = j.CreateToken(claims)
 	return

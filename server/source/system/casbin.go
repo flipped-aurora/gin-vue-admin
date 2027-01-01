@@ -175,6 +175,8 @@ func (i *initCasbin) InitializeData(ctx context.Context) (context.Context, error
 		{Ptype: "p", V0: "888", V1: "/autoCode/mcpRoutes", V2: "POST"},
 		{Ptype: "p", V0: "888", V1: "/autoCode/mcpTest", V2: "POST"},
 		{Ptype: "p", V0: "888", V1: "/autoCode/mcpList", V2: "POST"},
+		{Ptype: "p", V0: "888", V1: "/autoCode/mcpStaticTools", V2: "POST"},
+		{Ptype: "p", V0: "888", V1: "/autoCode/mcpStaticToolsPolicy", V2: "POST"},
 		{Ptype: "p", V0: "888", V1: "/autoCode/saveAIWorkflowSession", V2: "POST"},
 		{Ptype: "p", V0: "888", V1: "/autoCode/getAIWorkflowSessionList", V2: "POST"},
 		{Ptype: "p", V0: "888", V1: "/autoCode/getAIWorkflowSessionDetail", V2: "POST"},

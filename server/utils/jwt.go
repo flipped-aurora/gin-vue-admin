@@ -3,11 +3,17 @@ package utils
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/flipped-aurora/gin-vue-admin/server/global"
 	"github.com/flipped-aurora/gin-vue-admin/server/model/system/request"
 	jwt "github.com/golang-jwt/jwt/v5"
+)
+
+const (
+	LoginClientWeb     = "web"
+	LoginClientHarness = "harness"
 )
 
 type JWT struct {
@@ -85,6 +91,25 @@ func (j *JWT) ParseToken(tokenString string) (*request.CustomClaims, error) {
 		}
 	}
 	return nil, TokenValid
+}
+
+// NormalizeLoginClientType 将登录端标识归一化为受控白名单（防止任意值绕过单点登录限制）。
+// 仅识别 harness（含 harness-desktop 等 harness-* 前缀），其余统一归为 web 通道。
+func NormalizeLoginClientType(raw string) string {
+	v := strings.ToLower(strings.TrimSpace(raw))
+	if v == LoginClientHarness || strings.HasPrefix(v, LoginClientHarness+"-") {
+		return LoginClientHarness
+	}
+	return LoginClientWeb
+}
+
+// RedisJWTKey 生成单点登录在 Redis 中使用的活跃令牌键。
+// web 通道沿用原 username 键保持兼容；harness 通道使用独立前缀，避免与后台 Web 互踢。
+func RedisJWTKey(userName string, clientType string) string {
+	if NormalizeLoginClientType(clientType) == LoginClientHarness {
+		return LoginClientHarness + ":" + userName
+	}
+	return userName
 }
 
 //@author: [piexlmax](https://github.com/piexlmax)

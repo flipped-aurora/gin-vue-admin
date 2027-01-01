@@ -27,4 +27,6 @@ type ServiceGroup struct {
 	SysErrorService
 	LoginLogService
 	ApiTokenService
+	McpCatalogService
+	McpStaticToolPolicyService
 }

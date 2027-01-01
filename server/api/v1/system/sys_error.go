@@ -45,7 +45,7 @@ func (sysErrorApi *SysErrorApi) CreateSysError(c *gin.Context) {
 // @Security ApiKeyAuth
 // @Accept application/json
 // @Produce application/json
-// @Param data body system.SysError true "删除错误日志"
+// @Param ID query string true "错误日志ID"
 // @Success 200 {object} response.Response{msg=string} "删除成功"
 // @Router /sysError/deleteSysError [delete]
 func (sysErrorApi *SysErrorApi) DeleteSysError(c *gin.Context) {
@@ -68,6 +68,7 @@ func (sysErrorApi *SysErrorApi) DeleteSysError(c *gin.Context) {
 // @Security ApiKeyAuth
 // @Accept application/json
 // @Produce application/json
+// @Param IDs[] query []string true "错误日志ID列表"
 // @Success 200 {object} response.Response{msg=string} "批量删除成功"
 // @Router /sysError/deleteSysErrorByIds [delete]
 func (sysErrorApi *SysErrorApi) DeleteSysErrorByIds(c *gin.Context) {
@@ -142,7 +143,7 @@ func (sysErrorApi *SysErrorApi) FindSysError(c *gin.Context) {
 // @Accept application/json
 // @Produce application/json
 // @Param data query systemReq.SysErrorSearch true "分页获取错误日志列表"
-// @Success 200 {object} response.Response{data=response.PageResult,msg=string} "获取成功"
+// @Success 200 {object} response.Response{data=response.PageResult{list=[]system.SysError},msg=string} "获取成功"
 // @Router /sysError/getSysErrorList [get]
 func (sysErrorApi *SysErrorApi) GetSysErrorList(c *gin.Context) {
 	// 创建业务用Context

@@ -11,6 +11,31 @@ export const login = (data) => {
   })
 }
 
+// @Summary 为当前已登录用户签发一次性免登票据
+// @Security ApiKeyAuth
+// @Produce  application/json
+// @Router /user/createSsoTicket [post]
+export const createSsoTicket = (data = {}) => {
+  return service({
+    url: '/user/createSsoTicket',
+    method: 'post',
+    data,
+    donNotShowLoading: true
+  })
+}
+
+// @Summary 使用一次性免登票据换取后台登录态
+// @Produce  application/json
+// @Param data body {ticket:"string"}
+// @Router /base/exchangeSsoTicket [post]
+export const exchangeSsoTicket = (data) => {
+  return service({
+    url: '/base/exchangeSsoTicket',
+    method: 'post',
+    data: data
+  })
+}
+
 // @Summary 获取验证码
 // @Produce  application/json
 // @Param data body {username:"string",password:"string"}

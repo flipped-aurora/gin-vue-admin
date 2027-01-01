@@ -66,6 +66,7 @@ func (a *AuthorityBtnApi) SetAuthorityBtn(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
+// @Param     id   query     string                          true  "菜单按钮ID"
 // @Success   200  {object}  response.Response{msg=string}  "删除成功"
 // @Router    /authorityBtn/canRemoveAuthorityBtn [post]
 func (a *AuthorityBtnApi) CanRemoveAuthorityBtn(c *gin.Context) {

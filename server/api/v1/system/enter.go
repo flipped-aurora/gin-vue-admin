@@ -56,4 +56,6 @@ var (
 	loginLogService          = service.ServiceGroupApp.SystemServiceGroup.LoginLogService
 	apiTokenService          = service.ServiceGroupApp.SystemServiceGroup.ApiTokenService
 	skillsService            = service.ServiceGroupApp.SystemServiceGroup.SkillsService
+	mcpCatalogService        = service.ServiceGroupApp.SystemServiceGroup.McpCatalogService
+	mcpStaticToolPolicySvc   = service.ServiceGroupApp.SystemServiceGroup.McpStaticToolPolicyService
 )
